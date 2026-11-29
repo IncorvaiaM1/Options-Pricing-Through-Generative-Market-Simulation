@@ -1,0 +1,37 @@
+\contentsline {section}{\numberline {1}Overview}{3}{section.1}%
+\contentsline {section}{\numberline {2}The pipeline in one picture}{3}{section.2}%
+\contentsline {paragraph}{The interface (framework agnostic).}{3}{section*.2}%
+\contentsline {section}{\numberline {3}Options in five minutes (what the metrics mean)}{4}{section.3}%
+\contentsline {section}{\numberline {4}Data}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Synthetic world: GARCH(1,1) with Student-$t$ shocks (exact truth)}{4}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Real returns: six megacap tech stocks}{4}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Real option prices: Massive (Options Starter, \$29/month)}{5}{subsection.4.3}%
+\contentsline {section}{\numberline {5}How models are scored}{5}{section.5}%
+\contentsline {section}{\numberline {6}The models}{6}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Baselines (A0)}{6}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}A1: AR transformer + diffusion head (the thesis model)}{6}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}A2: AR transformer + token head (Kronos-style baseline)}{6}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's model relates)}{7}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.5}A4 / A5: GANs}{7}{subsection.6.5}%
+\contentsline {subsection}{\numberline {6.6}A6: Pure diffusion (no autoregression)}{7}{subsection.6.6}%
+\contentsline {subsection}{\numberline {6.7}A7: Path normalizing flow}{7}{subsection.6.7}%
+\contentsline {subsection}{\numberline {6.8}Track B (built, not in this round)}{7}{subsection.6.8}%
+\contentsline {section}{\numberline {7}Results on synthetic data (exact truth)}{8}{section.7}%
+\contentsline {subsection}{\numberline {7.1}The thesis: AR + diffusion vs AR + tokens}{8}{subsection.7.1}%
+\contentsline {paragraph}{What this says.}{8}{section*.3}%
+\contentsline {subsection}{\numberline {7.2}All models}{9}{subsection.7.2}%
+\contentsline {paragraph}{Failure modes worth one sentence each.}{9}{section*.4}%
+\contentsline {section}{\numberline {8}Results on real data (megacap tech)}{10}{section.8}%
+\contentsline {subsection}{\numberline {8.1}First lesson: everything overfits, so keep the best checkpoint}{10}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Backtest: are the forecasts calibrated?}{11}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Against market prices (Massive)}{12}{subsection.8.3}%
+\contentsline {paragraph}{What this says.}{12}{section*.5}%
+\contentsline {section}{\numberline {9}Kian's RNADE on SPY (one year of real calls)}{13}{section.9}%
+\contentsline {paragraph}{Pipeline.}{13}{section*.6}%
+\contentsline {paragraph}{Results, and what they do and don't show.}{13}{figure.7}%
+\contentsline {paragraph}{Fixed notebook}{13}{section*.8}%
+\contentsline {section}{\numberline {10}Running things (cheat sheet)}{14}{section.10}%
+\contentsline {section}{\numberline {11}What we can claim, and what is left}{14}{section.11}%
+\contentsline {paragraph}{Claims supported by the data.}{14}{section*.9}%
+\contentsline {paragraph}{Left to do (in order).}{14}{section*.10}%
+\contentsline {section}{\numberline {A}Training curves}{16}{appendix.A}%
