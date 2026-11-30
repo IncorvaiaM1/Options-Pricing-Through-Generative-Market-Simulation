@@ -1,0 +1,51 @@
+{
+ "tag": "full4",
+ "data": {
+  "spy_ctx15": {
+   "data": "bench_data/real/spy_ctx15",
+   "started_at": 1796076072.2664661,
+   "started": "2026-11-30T17:01:12",
+   "models": [
+    "bsm",
+    "rnade",
+    "pure_diffusion"
+   ],
+   "warnings": [
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "real",
+    "tickers": [
+     "SPY"
+    ],
+    "ctx_len": 15,
+    "horizon": 20,
+    "n_train": 1977,
+    "n_val": 216,
+    "n_eval": 233,
+    "scale": 0.011649890891788937,
+    "train_end": "2024-11-25",
+    "val_end": "2025-11-25",
+    "ks": [
+     -2,
+     -1.5,
+     -1,
+     -0.5,
+     0,
+     0.5,
+     1,
+     1.5,
+     2
+    ],
+    "r_mean": 0.036881802644852406,
+    "nu": null,
+    "data_seed": null
+   }
+  }
+ },
+ "created": "2026-11-30T12:41:29",
+ "git": "3506f1c691465653d99a517f17fe43c8903f85f0",
+ "git_dirty": false,
+ "host": "atl1-1-03-010-15-0.pace.gatech.edu",
+ "python": "3.11.17"
+}

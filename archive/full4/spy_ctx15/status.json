@@ -1,0 +1,32 @@
+[
+ {
+  "model": "bsm",
+  "status": "ok",
+  "minutes": 0.6,
+  "label": "baseline_bsm",
+  "n_params": 0,
+  "train_s": 0.0,
+  "gen_s": 0.7091436386108398,
+  "error": ""
+ },
+ {
+  "model": "rnade",
+  "status": "ok",
+  "minutes": 12.9,
+  "label": "a3_rnade",
+  "n_params": 36429,
+  "train_s": 651.6770219802856,
+  "gen_s": 4.630419492721558,
+  "error": ""
+ },
+ {
+  "model": "pure_diffusion",
+  "status": "ok",
+  "minutes": 3.7,
+  "label": "a6_pure_diffusion",
+  "n_params": 3903508,
+  "train_s": 18.89087724685669,
+  "gen_s": 35.820958375930786,
+  "error": ""
+ }
+]
