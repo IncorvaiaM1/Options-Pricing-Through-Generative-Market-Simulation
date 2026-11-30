@@ -1,0 +1,6 @@
+{
+ "label": "ar_token256q_mean",
+ "n_params": 837504,
+ "train_seconds": 103.42471694946289,
+ "gen_seconds": 172.0283007621765
+}

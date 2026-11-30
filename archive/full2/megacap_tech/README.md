@@ -1,6 +1,6 @@
 # megacap_tech, run `full2`
 
-Started 2026-11-26T17:24:03, data `bench_data/real/megacap_tech` (real). Collected 2026-11-26T20:38:06. Only files written after the start are included.
+Started 2026-11-26T17:24:03, data `bench_data/real/megacap_tech` (real). Collected 2026-11-26T21:33:53. Only files written after the start are included.
 
 > **Warning:** fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)
 
@@ -11,8 +11,8 @@ Started 2026-11-26T17:24:03, data `bench_data/real/megacap_tech` (real). Collect
 | bsm | ok | 0.7 | baseline_bsm | 0 | 0 | 2.8 | [log](logs/bsm.log) |  |
 | bootstrap | ok | 0.2 | baseline_bootstrap | 0 | 0 | 2.3 | [log](logs/bootstrap.log) |  |
 | garch | ok | 0.5 | baseline_garch | 4 | 0 | 10.6 | [log](logs/garch.log) |  |
-| ar_diffusion | ok | 39.4 | ar_diffusion | 2,088,321 | 69 | 1,190.4 | [log](logs/ar_diffusion.log) |  |
-| ar_token | ok | 22.4 | ar_token256q_mean | 837,504 | 33 | 645.3 | [log](logs/ar_token.log) |  |
+| ar_diffusion | ok | 23.5 | ar_diffusion | 1,373,121 | 57 | 714.9 | [log](logs/ar_diffusion.log) |  |
+| ar_token | ok | 5.9 | ar_token256q_mean | 122,304 | 22 | 187.9 | [log](logs/ar_token.log) |  |
 | rnade | ok | 27.6 | a3_rnade | 87,340 | 1,500 | 4.3 | [log](logs/rnade.log) |  |
 | gan | ok | 7.4 | a4_gan | 293,908 | 271 | 2.7 | [log](logs/gan.log) |  |
 | sde_gan | ok | 8.7 | a5_sde_gan | 194,657 | 465 | 17.6 | [log](logs/sde_gan.log) |  |
@@ -24,8 +24,8 @@ Started 2026-11-26T17:24:03, data `bench_data/real/megacap_tech` (real). Collect
 | model | crps_mean | coverage90 | exceed_1pct | exceed_5pct | qlike | worst |payoff bias t| |
 |---|---|---|---|---|---|---|
 | a3_rnade | 0.04608 | 0.8937 | 0.009202 | 0.04703 | -3.932 | 4.1 |
-| ar_token256q_mean | 0.04612 | 0.91 | 0.005112 | 0.04499 | -3.958 | 2.5 |
-| ar_diffusion | 0.04641 | 0.9059 | 0.005112 | 0.04294 | -3.921 | 7.5 |
+| ar_diffusion | 0.04611 | 0.9131 | 0.005112 | 0.04397 | -3.811 | 5.5 |
+| ar_token256q_mean | 0.0462 | 0.91 | 0.00409 | 0.04499 | -3.956 | 2.7 |
 | a6_pure_diffusion | 0.04647 | 0.9192 | 0.00409 | 0.03374 | -3.905 | 7.5 |
 | baseline_garch | 0.04808 | 0.909 | 0.001022 | 0.03476 | -3.886 | 12.7 |
 | baseline_bsm | 0.04897 | 0.8906 | 0.00818 | 0.03476 | -3.902 | 9.9 |

@@ -1,0 +1,368 @@
+# run_model.sh pure_diffusion bench_data/real/spy --steps 3000 --log_every 25
+# start 2026-11-29T15:10:25-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git 421722f (dirty)  RUN_TAG=full3
+# env QUICK= N_PATHS=8192 MARKET=bench_data/market/massive_spy  data {'kind': 'real', 'n_train': 1928, 'n_eval': 233, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A6 pure diffusion: 3,916,052 params; train (1928, 84)
+step      1 train 0.9892 val 0.9914 12s
+step     25 train 0.9491 val 0.9487 12s
+step     50 train 0.8152 val 0.8221 12s
+step     75 train 0.6277 val 0.6134 12s
+step    100 train 0.4014 val 0.3954 12s
+step    125 train 0.2475 val 0.2963 12s
+step    150 train 0.2441 val 0.2504 12s
+step    175 train 0.2029 val 0.2446 12s
+step    200 train 0.2089 val 0.2386 12s
+step    225 train 0.2394 val 0.2390 12s
+step    250 train 0.1902 val 0.2354 12s
+step    275 train 0.2307 val 0.2328 12s
+step    300 train 0.2235 val 0.2290 12s
+step    325 train 0.2212 val 0.2290 13s
+step    350 train 0.1921 val 0.2272 13s
+step    375 train 0.1815 val 0.2272 13s
+step    400 train 0.2130 val 0.2252 13s
+step    425 train 0.2549 val 0.2257 13s
+step    450 train 0.1843 val 0.2279 13s
+step    475 train 0.2203 val 0.2266 13s
+step    500 train 0.1917 val 0.2270 13s
+step    525 train 0.1739 val 0.2315 13s
+step    550 train 0.2234 val 0.2281 13s
+step    575 train 0.2114 val 0.2293 13s
+step    600 train 0.2226 val 0.2300 13s
+step    625 train 0.2025 val 0.2318 13s
+step    650 train 0.2193 val 0.2325 13s
+step    675 train 0.1948 val 0.2354 13s
+step    700 train 0.1757 val 0.2348 13s
+step    725 train 0.1736 val 0.2371 14s
+step    750 train 0.1960 val 0.2376 14s
+step    775 train 0.1891 val 0.2379 14s
+step    800 train 0.1924 val 0.2373 14s
+step    825 train 0.2339 val 0.2431 14s
+step    850 train 0.1852 val 0.2430 14s
+step    875 train 0.1787 val 0.2460 14s
+step    900 train 0.1845 val 0.2466 14s
+step    925 train 0.2007 val 0.2532 14s
+step    950 train 0.1710 val 0.2496 14s
+step    975 train 0.1562 val 0.2549 14s
+step   1000 train 0.1667 val 0.2498 14s
+step   1025 train 0.1494 val 0.2525 14s
+step   1050 train 0.1709 val 0.2607 14s
+step   1075 train 0.1817 val 0.2577 14s
+step   1100 train 0.1594 val 0.2601 14s
+step   1125 train 0.1496 val 0.2700 15s
+step   1150 train 0.1734 val 0.2666 15s
+step   1175 train 0.1699 val 0.2732 15s
+step   1200 train 0.1574 val 0.2769 15s
+step   1225 train 0.1379 val 0.2717 15s
+step   1250 train 0.1627 val 0.2805 15s
+step   1275 train 0.1939 val 0.2744 15s
+step   1300 train 0.1516 val 0.2842 15s
+step   1325 train 0.1606 val 0.2892 15s
+step   1350 train 0.1597 val 0.2944 15s
+step   1375 train 0.1702 val 0.2918 15s
+step   1400 train 0.1325 val 0.2987 15s
+step   1425 train 0.1457 val 0.2937 15s
+step   1450 train 0.1550 val 0.3052 15s
+step   1475 train 0.1509 val 0.3057 15s
+step   1500 train 0.1374 val 0.3047 15s
+step   1525 train 0.1360 val 0.3065 16s
+step   1550 train 0.1510 val 0.3067 16s
+step   1575 train 0.1298 val 0.3111 16s
+step   1600 train 0.1351 val 0.3149 16s
+step   1625 train 0.1397 val 0.3199 16s
+step   1650 train 0.1513 val 0.3160 16s
+step   1675 train 0.1773 val 0.3265 16s
+step   1700 train 0.1365 val 0.3320 16s
+step   1725 train 0.1267 val 0.3371 16s
+step   1750 train 0.1412 val 0.3394 16s
+step   1775 train 0.1130 val 0.3362 16s
+step   1800 train 0.1212 val 0.3369 16s
+step   1825 train 0.1132 val 0.3398 16s
+step   1850 train 0.1237 val 0.3532 16s
+step   1875 train 0.1320 val 0.3471 16s
+step   1900 train 0.1182 val 0.3523 16s
+step   1925 train 0.1299 val 0.3572 17s
+step   1950 train 0.1257 val 0.3608 17s
+step   1975 train 0.1095 val 0.3628 17s
+step   2000 train 0.1317 val 0.3677 17s
+step   2025 train 0.1206 val 0.3716 17s
+step   2050 train 0.1376 val 0.3679 17s
+step   2075 train 0.1201 val 0.3738 17s
+step   2100 train 0.0874 val 0.3732 17s
+step   2125 train 0.0960 val 0.3767 17s
+step   2150 train 0.1445 val 0.3813 17s
+step   2175 train 0.1371 val 0.3826 17s
+step   2200 train 0.1344 val 0.3872 17s
+step   2225 train 0.0944 val 0.3883 17s
+step   2250 train 0.1245 val 0.3890 17s
+step   2275 train 0.1119 val 0.3962 17s
+step   2300 train 0.1333 val 0.3982 18s
+step   2325 train 0.1159 val 0.3969 18s
+step   2350 train 0.1235 val 0.3983 18s
+step   2375 train 0.0993 val 0.4018 18s
+step   2400 train 0.1427 val 0.4047 18s
+step   2425 train 0.0787 val 0.4057 18s
+step   2450 train 0.0973 val 0.4073 18s
+step   2475 train 0.0853 val 0.4094 18s
+step   2500 train 0.1135 val 0.4125 18s
+step   2525 train 0.0916 val 0.4137 18s
+step   2550 train 0.0896 val 0.4120 18s
+step   2575 train 0.1023 val 0.4110 18s
+step   2600 train 0.1137 val 0.4130 18s
+step   2625 train 0.1148 val 0.4182 18s
+step   2650 train 0.0997 val 0.4168 18s
+step   2675 train 0.1100 val 0.4201 18s
+step   2700 train 0.0905 val 0.4185 19s
+step   2725 train 0.0956 val 0.4186 19s
+step   2750 train 0.0881 val 0.4196 19s
+step   2775 train 0.1014 val 0.4221 19s
+step   2800 train 0.1043 val 0.4231 19s
+step   2825 train 0.1063 val 0.4216 19s
+step   2850 train 0.0881 val 0.4220 19s
+step   2875 train 0.1048 val 0.4233 19s
+step   2900 train 0.0930 val 0.4231 19s
+step   2925 train 0.0923 val 0.4242 19s
+step   2950 train 0.0951 val 0.4257 19s
+step   2975 train 0.1096 val 0.4245 19s
+step   3000 train 0.0922 val 0.4242 19s
+keeping step 400 (best val 0.2252)
+wrote runs/spy/pure_diffusion/samples.npy (233, 8192, 20)
+wrote runs/spy/pure_diffusion/also_massive_spy/samples.npy (233, 8192, 20)
+[a6_pure_diffusion] CRPS 0.02093  cov90 0.87  exceed 1%/5% 0.000/0.060  QLIKE -5.648
+    payoff bias t-stats by k: -2.0:+3.3  -1.5:+1.6  -1.0:+0.9  -0.5:+0.8  +0.0:+4.0  +0.5:+3.1  +1.0:+1.6  +1.5:+0.3  +2.0:+0.2
+  SPY: 99 quotes; |IV err| model 1.40  (real-world paths 2.68, BSM at ctx vol 3.92) vol pts
+  SPY: 95 quotes; |IV err| model 1.69  (real-world paths 5.08, BSM at ctx vol 3.58) vol pts
+  SPY: 71 quotes; |IV err| model 1.36  (real-world paths 4.30, BSM at ctx vol 2.62) vol pts
+  SPY: 73 quotes; |IV err| model 1.41  (real-world paths 4.00, BSM at ctx vol 2.55) vol pts
+  SPY: 73 quotes; |IV err| model 1.61  (real-world paths 5.77, BSM at ctx vol 2.65) vol pts
+  SPY: 85 quotes; |IV err| model 2.28  (real-world paths 4.75, BSM at ctx vol 3.32) vol pts
+  SPY: 89 quotes; |IV err| model 2.22  (real-world paths 5.36, BSM at ctx vol 3.22) vol pts
+  SPY: 72 quotes; |IV err| model 2.08  (real-world paths 4.97, BSM at ctx vol 2.38) vol pts
+  SPY: 72 quotes; |IV err| model 2.50  (real-world paths 4.33, BSM at ctx vol 2.38) vol pts
+  SPY: 69 quotes; |IV err| model 2.25  (real-world paths 4.90, BSM at ctx vol 2.60) vol pts
+  SPY: 71 quotes; |IV err| model 1.13  (real-world paths 3.62, BSM at ctx vol 2.49) vol pts
+  SPY: 70 quotes; |IV err| model 1.39  (real-world paths 5.56, BSM at ctx vol 2.61) vol pts
+  SPY: 72 quotes; |IV err| model 1.61  (real-world paths 4.81, BSM at ctx vol 2.53) vol pts
+  SPY: 73 quotes; |IV err| model 1.90  (real-world paths 6.66, BSM at ctx vol 2.52) vol pts
+  SPY: 71 quotes; |IV err| model 1.89  (real-world paths 5.03, BSM at ctx vol 2.43) vol pts
+  SPY: 71 quotes; |IV err| model 2.55  (real-world paths 5.93, BSM at ctx vol 2.47) vol pts
+  SPY: 70 quotes; |IV err| model 2.03  (real-world paths 8.02, BSM at ctx vol 2.41) vol pts
+  SPY: 101 quotes; |IV err| model 1.57  (real-world paths 4.26, BSM at ctx vol 3.02) vol pts
+  SPY: 95 quotes; |IV err| model 1.74  (real-world paths 4.07, BSM at ctx vol 2.98) vol pts
+  SPY: 91 quotes; |IV err| model 1.66  (real-world paths 3.59, BSM at ctx vol 2.87) vol pts
+  SPY: 87 quotes; |IV err| model 1.20  (real-world paths 3.91, BSM at ctx vol 2.73) vol pts
+  SPY: 77 quotes; |IV err| model 1.30  (real-world paths 5.54, BSM at ctx vol 2.27) vol pts
+  SPY: 76 quotes; |IV err| model 0.96  (real-world paths 4.27, BSM at ctx vol 2.30) vol pts
+  SPY: 75 quotes; |IV err| model 1.12  (real-world paths 5.72, BSM at ctx vol 2.31) vol pts
+  SPY: 74 quotes; |IV err| model 1.39  (real-world paths 5.60, BSM at ctx vol 2.23) vol pts
+  SPY: 115 quotes; |IV err| model 1.85  (real-world paths 5.10, BSM at ctx vol 2.68) vol pts
+  SPY: 107 quotes; |IV err| model 1.41  (real-world paths 5.02, BSM at ctx vol 2.62) vol pts
+  SPY: 104 quotes; |IV err| model 1.29  (real-world paths 3.47, BSM at ctx vol 2.57) vol pts
+  SPY: 110 quotes; |IV err| model 1.80  (real-world paths 4.62, BSM at ctx vol 2.60) vol pts
+  SPY: 96 quotes; |IV err| model 1.60  (real-world paths 4.22, BSM at ctx vol 2.99) vol pts
+  SPY: 72 quotes; |IV err| model 1.23  (real-world paths 5.19, BSM at ctx vol 2.14) vol pts
+  SPY: 71 quotes; |IV err| model 1.73  (real-world paths 5.39, BSM at ctx vol 2.29) vol pts
+  SPY: 71 quotes; |IV err| model 2.19  (real-world paths 5.45, BSM at ctx vol 2.76) vol pts
+  SPY: 69 quotes; |IV err| model 2.50  (real-world paths 5.92, BSM at ctx vol 2.98) vol pts
+  SPY: 69 quotes; |IV err| model 2.57  (real-world paths 5.57, BSM at ctx vol 3.57) vol pts
+  SPY: 69 quotes; |IV err| model 2.76  (real-world paths 6.11, BSM at ctx vol 2.83) vol pts
+  SPY: 71 quotes; |IV err| model 2.40  (real-world paths 6.98, BSM at ctx vol 3.73) vol pts
+  SPY: 70 quotes; |IV err| model 1.67  (real-world paths 4.83, BSM at ctx vol 2.69) vol pts
+  SPY: 69 quotes; |IV err| model 1.48  (real-world paths 4.26, BSM at ctx vol 2.50) vol pts
+  SPY: 89 quotes; |IV err| model 1.67  (real-world paths 3.96, BSM at ctx vol 3.54) vol pts
+  SPY: 85 quotes; |IV err| model 1.71  (real-world paths 5.42, BSM at ctx vol 3.42) vol pts
+  SPY: 81 quotes; |IV err| model 1.59  (real-world paths 5.04, BSM at ctx vol 3.30) vol pts
+  SPY: 80 quotes; |IV err| model 2.92  (real-world paths 5.39, BSM at ctx vol 3.64) vol pts
+  SPY: 81 quotes; |IV err| model 3.08  (real-world paths 6.16, BSM at ctx vol 3.77) vol pts
+  SPY: 100 quotes; |IV err| model 4.13  (real-world paths 5.02, BSM at ctx vol 4.04) vol pts
+  SPY: 97 quotes; |IV err| model 2.94  (real-world paths 5.04, BSM at ctx vol 3.37) vol pts
+  SPY: 99 quotes; |IV err| model 3.16  (real-world paths 5.36, BSM at ctx vol 3.97) vol pts
+  SPY: 97 quotes; |IV err| model 3.91  (real-world paths 5.66, BSM at ctx vol 4.72) vol pts
+  SPY: 99 quotes; |IV err| model 4.27  (real-world paths 6.35, BSM at ctx vol 6.53) vol pts
+  SPY: 91 quotes; |IV err| model 2.43  (real-world paths 5.59, BSM at ctx vol 4.42) vol pts
+  SPY: 86 quotes; |IV err| model 2.00  (real-world paths 4.93, BSM at ctx vol 3.96) vol pts
+  SPY: 84 quotes; |IV err| model 1.94  (real-world paths 5.75, BSM at ctx vol 4.07) vol pts
+  SPY: 82 quotes; |IV err| model 2.24  (real-world paths 4.75, BSM at ctx vol 4.06) vol pts
+  SPY: 92 quotes; |IV err| model 2.14  (real-world paths 6.70, BSM at ctx vol 5.50) vol pts
+  SPY: 100 quotes; |IV err| model 2.41  (real-world paths 5.66, BSM at ctx vol 5.78) vol pts
+  SPY: 93 quotes; |IV err| model 2.75  (real-world paths 7.50, BSM at ctx vol 5.37) vol pts
+  SPY: 86 quotes; |IV err| model 2.63  (real-world paths 5.02, BSM at ctx vol 5.17) vol pts
+  SPY: 88 quotes; |IV err| model 3.76  (real-world paths 6.73, BSM at ctx vol 6.06) vol pts
+  SPY: 92 quotes; |IV err| model 4.81  (real-world paths 6.73, BSM at ctx vol 5.64) vol pts
+  SPY: 95 quotes; |IV err| model 4.25  (real-world paths 5.70, BSM at ctx vol 6.43) vol pts
+  SPY: 91 quotes; |IV err| model 3.64  (real-world paths 6.77, BSM at ctx vol 5.43) vol pts
+  SPY: 84 quotes; |IV err| model 2.52  (real-world paths 5.08, BSM at ctx vol 4.70) vol pts
+  SPY: 84 quotes; |IV err| model 2.66  (real-world paths 6.15, BSM at ctx vol 5.09) vol pts
+  SPY: 94 quotes; |IV err| model 3.34  (real-world paths 6.18, BSM at ctx vol 5.98) vol pts
+  SPY: 92 quotes; |IV err| model 4.09  (real-world paths 6.59, BSM at ctx vol 6.22) vol pts
+  SPY: 100 quotes; |IV err| model 4.54  (real-world paths 6.71, BSM at ctx vol 7.36) vol pts
+  SPY: 93 quotes; |IV err| model 4.28  (real-world paths 6.76, BSM at ctx vol 6.14) vol pts
+  SPY: 61 quotes; |IV err| model 5.73  (real-world paths 6.96, BSM at ctx vol 7.69) vol pts
+  SPY: 63 quotes; |IV err| model 6.06  (real-world paths 6.63, BSM at ctx vol 10.08) vol pts
+  SPY: 62 quotes; |IV err| model 4.74  (real-world paths 7.17, BSM at ctx vol 7.81) vol pts
+  SPY: 76 quotes; |IV err| model 6.24  (real-world paths 6.91, BSM at ctx vol 9.08) vol pts
+  SPY: 76 quotes; |IV err| model 5.69  (real-world paths 5.76, BSM at ctx vol 9.25) vol pts
+  SPY: 83 quotes; |IV err| model 5.08  (real-world paths 9.30, BSM at ctx vol 11.14) vol pts
+  SPY: 104 quotes; |IV err| model 5.27  (real-world paths 7.83, BSM at ctx vol 10.16) vol pts
+  SPY: 103 quotes; |IV err| model 3.84  (real-world paths 5.87, BSM at ctx vol 7.09) vol pts
+  SPY: 98 quotes; |IV err| model 4.17  (real-world paths 5.67, BSM at ctx vol 6.13) vol pts
+  SPY: 100 quotes; |IV err| model 3.82  (real-world paths 6.23, BSM at ctx vol 8.03) vol pts
+  SPY: 97 quotes; |IV err| model 4.29  (real-world paths 7.32, BSM at ctx vol 8.07) vol pts
+  SPY: 89 quotes; |IV err| model 4.87  (real-world paths 4.61, BSM at ctx vol 8.72) vol pts
+  SPY: 93 quotes; |IV err| model 3.53  (real-world paths 6.09, BSM at ctx vol 7.35) vol pts
+  SPY: 105 quotes; |IV err| model 5.34  (real-world paths 7.48, BSM at ctx vol 9.11) vol pts
+  SPY: 102 quotes; |IV err| model 6.18  (real-world paths 6.93, BSM at ctx vol 8.36) vol pts
+  SPY: 101 quotes; |IV err| model 5.44  (real-world paths 6.27, BSM at ctx vol 10.87) vol pts
+  SPY: 111 quotes; |IV err| model 5.02  (real-world paths 6.88, BSM at ctx vol 11.82) vol pts
+  SPY: 107 quotes; |IV err| model 5.23  (real-world paths 7.83, BSM at ctx vol 10.79) vol pts
+  SPY: 123 quotes; |IV err| model 2.76  (real-world paths 5.52, BSM at ctx vol 6.14) vol pts
+  SPY: 121 quotes; |IV err| model 3.65  (real-world paths 4.60, BSM at ctx vol 5.81) vol pts
+  SPY: 126 quotes; |IV err| model 3.92  (real-world paths 6.25, BSM at ctx vol 6.03) vol pts
+  SPY: 95 quotes; |IV err| model 3.47  (real-world paths 4.97, BSM at ctx vol 4.76) vol pts
+  SPY: 92 quotes; |IV err| model 5.85  (real-world paths 6.45, BSM at ctx vol 5.92) vol pts
+  SPY: 97 quotes; |IV err| model 3.14  (real-world paths 4.28, BSM at ctx vol 4.30) vol pts
+  SPY: 97 quotes; |IV err| model 2.71  (real-world paths 5.49, BSM at ctx vol 3.92) vol pts
+  SPY: 87 quotes; |IV err| model 2.41  (real-world paths 5.88, BSM at ctx vol 4.07) vol pts
+  SPY: 88 quotes; |IV err| model 2.57  (real-world paths 4.30, BSM at ctx vol 3.82) vol pts
+  SPY: 95 quotes; |IV err| model 2.94  (real-world paths 4.90, BSM at ctx vol 3.62) vol pts
+  SPY: 87 quotes; |IV err| model 3.39  (real-world paths 3.54, BSM at ctx vol 3.41) vol pts
+  SPY: 83 quotes; |IV err| model 3.47  (real-world paths 6.00, BSM at ctx vol 3.42) vol pts
+  SPY: 91 quotes; |IV err| model 2.59  (real-world paths 4.04, BSM at ctx vol 3.43) vol pts
+  SPY: 117 quotes; |IV err| model 3.20  (real-world paths 4.18, BSM at ctx vol 3.54) vol pts
+  SPY: 117 quotes; |IV err| model 3.18  (real-world paths 4.39, BSM at ctx vol 4.32) vol pts
+  SPY: 108 quotes; |IV err| model 2.37  (real-world paths 4.01, BSM at ctx vol 3.71) vol pts
+  SPY: 109 quotes; |IV err| model 2.78  (real-world paths 4.66, BSM at ctx vol 4.04) vol pts
+  SPY: 109 quotes; |IV err| model 2.87  (real-world paths 5.77, BSM at ctx vol 3.94) vol pts
+  SPY: 102 quotes; |IV err| model 3.88  (real-world paths 5.90, BSM at ctx vol 3.61) vol pts
+  SPY: 103 quotes; |IV err| model 2.58  (real-world paths 5.31, BSM at ctx vol 3.32) vol pts
+  SPY: 99 quotes; |IV err| model 4.23  (real-world paths 5.27, BSM at ctx vol 3.94) vol pts
+  SPY: 101 quotes; |IV err| model 1.88  (real-world paths 3.94, BSM at ctx vol 3.32) vol pts
+  SPY: 109 quotes; |IV err| model 3.09  (real-world paths 5.14, BSM at ctx vol 3.52) vol pts
+  SPY: 106 quotes; |IV err| model 1.82  (real-world paths 4.95, BSM at ctx vol 3.77) vol pts
+  SPY: 101 quotes; |IV err| model 2.16  (real-world paths 4.50, BSM at ctx vol 3.42) vol pts
+  SPY: 95 quotes; |IV err| model 1.40  (real-world paths 2.45, BSM at ctx vol 3.03) vol pts
+  SPY: 94 quotes; |IV err| model 1.03  (real-world paths 3.09, BSM at ctx vol 2.86) vol pts
+  SPY: 97 quotes; |IV err| model 2.00  (real-world paths 3.95, BSM at ctx vol 3.15) vol pts
+  SPY: 92 quotes; |IV err| model 1.89  (real-world paths 4.79, BSM at ctx vol 3.48) vol pts
+  SPY: 91 quotes; |IV err| model 3.24  (real-world paths 3.75, BSM at ctx vol 3.55) vol pts
+  SPY: 85 quotes; |IV err| model 3.09  (real-world paths 4.62, BSM at ctx vol 3.01) vol pts
+  SPY: 85 quotes; |IV err| model 3.29  (real-world paths 4.41, BSM at ctx vol 2.78) vol pts
+  SPY: 94 quotes; |IV err| model 2.24  (real-world paths 4.28, BSM at ctx vol 3.68) vol pts
+  SPY: 115 quotes; |IV err| model 2.73  (real-world paths 5.07, BSM at ctx vol 2.95) vol pts
+  SPY: 106 quotes; |IV err| model 1.28  (real-world paths 3.25, BSM at ctx vol 2.88) vol pts
+  SPY: 103 quotes; |IV err| model 1.62  (real-world paths 3.83, BSM at ctx vol 3.01) vol pts
+  SPY: 131 quotes; |IV err| model 1.66  (real-world paths 4.72, BSM at ctx vol 3.06) vol pts
+  SPY: 126 quotes; |IV err| model 2.60  (real-world paths 4.22, BSM at ctx vol 3.02) vol pts
+  SPY: 121 quotes; |IV err| model 2.49  (real-world paths 3.77, BSM at ctx vol 2.84) vol pts
+  SPY: 114 quotes; |IV err| model 2.08  (real-world paths 3.78, BSM at ctx vol 2.71) vol pts
+  SPY: 109 quotes; |IV err| model 2.44  (real-world paths 3.06, BSM at ctx vol 2.64) vol pts
+  SPY: 106 quotes; |IV err| model 1.92  (real-world paths 5.09, BSM at ctx vol 2.63) vol pts
+  SPY: 103 quotes; |IV err| model 1.44  (real-world paths 4.24, BSM at ctx vol 2.74) vol pts
+  SPY: 112 quotes; |IV err| model 3.37  (real-world paths 5.56, BSM at ctx vol 3.17) vol pts
+  SPY: 112 quotes; |IV err| model 2.31  (real-world paths 4.96, BSM at ctx vol 3.07) vol pts
+  SPY: 101 quotes; |IV err| model 2.58  (real-world paths 4.98, BSM at ctx vol 2.68) vol pts
+  SPY: 107 quotes; |IV err| model 2.99  (real-world paths 6.16, BSM at ctx vol 3.12) vol pts
+  SPY: 102 quotes; |IV err| model 3.00  (real-world paths 7.70, BSM at ctx vol 4.02) vol pts
+  SPY: 106 quotes; |IV err| model 2.12  (real-world paths 5.60, BSM at ctx vol 3.00) vol pts
+  SPY: 127 quotes; |IV err| model 2.69  (real-world paths 6.09, BSM at ctx vol 4.38) vol pts
+  SPY: 121 quotes; |IV err| model 1.72  (real-world paths 3.48, BSM at ctx vol 3.66) vol pts
+  SPY: 137 quotes; |IV err| model 1.52  (real-world paths 5.97, BSM at ctx vol 3.10) vol pts
+  SPY: 130 quotes; |IV err| model 2.47  (real-world paths 3.67, BSM at ctx vol 3.19) vol pts
+  SPY: 116 quotes; |IV err| model 3.01  (real-world paths 5.17, BSM at ctx vol 3.24) vol pts
+  SPY: 124 quotes; |IV err| model 2.14  (real-world paths 5.47, BSM at ctx vol 3.56) vol pts
+  SPY: 118 quotes; |IV err| model 3.06  (real-world paths 4.62, BSM at ctx vol 3.41) vol pts
+  SPY: 130 quotes; |IV err| model 2.59  (real-world paths 6.54, BSM at ctx vol 3.61) vol pts
+  SPY: 137 quotes; |IV err| model 4.55  (real-world paths 7.07, BSM at ctx vol 3.94) vol pts
+  SPY: 129 quotes; |IV err| model 3.86  (real-world paths 9.49, BSM at ctx vol 4.42) vol pts
+  SPY: 130 quotes; |IV err| model 2.86  (real-world paths 4.92, BSM at ctx vol 3.73) vol pts
+  SPY: 133 quotes; |IV err| model 2.43  (real-world paths 5.30, BSM at ctx vol 3.26) vol pts
+  SPY: 122 quotes; |IV err| model 5.78  (real-world paths 6.27, BSM at ctx vol 3.32) vol pts
+  SPY: 118 quotes; |IV err| model 5.13  (real-world paths 5.95, BSM at ctx vol 3.25) vol pts
+  SPY: 112 quotes; |IV err| model 5.43  (real-world paths 6.01, BSM at ctx vol 3.16) vol pts
+  SPY: 107 quotes; |IV err| model 3.29  (real-world paths 4.20, BSM at ctx vol 3.30) vol pts
+  SPY: 118 quotes; |IV err| model 3.55  (real-world paths 4.08, BSM at ctx vol 3.07) vol pts
+  SPY: 116 quotes; |IV err| model 1.67  (real-world paths 3.48, BSM at ctx vol 3.16) vol pts
+  SPY: 111 quotes; |IV err| model 1.94  (real-world paths 7.24, BSM at ctx vol 3.37) vol pts
+  SPY: 110 quotes; |IV err| model 1.54  (real-world paths 4.90, BSM at ctx vol 3.19) vol pts
+  SPY: 100 quotes; |IV err| model 1.27  (real-world paths 3.47, BSM at ctx vol 2.84) vol pts
+  SPY: 102 quotes; |IV err| model 2.05  (real-world paths 5.73, BSM at ctx vol 3.43) vol pts
+  SPY: 96 quotes; |IV err| model 1.73  (real-world paths 4.87, BSM at ctx vol 2.98) vol pts
+  SPY: 96 quotes; |IV err| model 1.34  (real-world paths 4.74, BSM at ctx vol 2.98) vol pts
+  SPY: 96 quotes; |IV err| model 1.87  (real-world paths 5.16, BSM at ctx vol 3.42) vol pts
+  SPY: 103 quotes; |IV err| model 2.24  (real-world paths 6.83, BSM at ctx vol 3.76) vol pts
+  SPY: 101 quotes; |IV err| model 2.11  (real-world paths 7.64, BSM at ctx vol 3.48) vol pts
+  SPY: 101 quotes; |IV err| model 1.77  (real-world paths 4.22, BSM at ctx vol 3.45) vol pts
+  SPY: 100 quotes; |IV err| model 1.90  (real-world paths 5.76, BSM at ctx vol 3.57) vol pts
+  SPY: 97 quotes; |IV err| model 2.58  (real-world paths 7.13, BSM at ctx vol 4.40) vol pts
+  SPY: 123 quotes; |IV err| model 2.54  (real-world paths 7.64, BSM at ctx vol 4.13) vol pts
+  SPY: 118 quotes; |IV err| model 2.62  (real-world paths 6.53, BSM at ctx vol 4.02) vol pts
+  SPY: 112 quotes; |IV err| model 2.17  (real-world paths 4.38, BSM at ctx vol 3.80) vol pts
+  SPY: 123 quotes; |IV err| model 2.30  (real-world paths 8.18, BSM at ctx vol 3.97) vol pts
+  SPY: 115 quotes; |IV err| model 2.92  (real-world paths 4.01, BSM at ctx vol 3.14) vol pts
+  SPY: 104 quotes; |IV err| model 1.55  (real-world paths 4.92, BSM at ctx vol 2.87) vol pts
+  SPY: 117 quotes; |IV err| model 1.18  (real-world paths 3.54, BSM at ctx vol 2.86) vol pts
+  SPY: 108 quotes; |IV err| model 0.83  (real-world paths 2.32, BSM at ctx vol 2.40) vol pts
+  SPY: 107 quotes; |IV err| model 0.91  (real-world paths 3.80, BSM at ctx vol 2.43) vol pts
+  SPY: 113 quotes; |IV err| model 2.59  (real-world paths 2.98, BSM at ctx vol 2.73) vol pts
+  SPY: 123 quotes; |IV err| model 1.07  (real-world paths 4.34, BSM at ctx vol 2.54) vol pts
+  SPY: 115 quotes; |IV err| model 1.60  (real-world paths 2.57, BSM at ctx vol 2.51) vol pts
+  SPY: 107 quotes; |IV err| model 1.11  (real-world paths 4.34, BSM at ctx vol 2.54) vol pts
+  SPY: 112 quotes; |IV err| model 0.95  (real-world paths 4.93, BSM at ctx vol 2.67) vol pts
+  SPY: 123 quotes; |IV err| model 0.86  (real-world paths 2.75, BSM at ctx vol 2.61) vol pts
+  SPY: 119 quotes; |IV err| model 1.10  (real-world paths 4.11, BSM at ctx vol 2.85) vol pts
+  SPY: 119 quotes; |IV err| model 1.82  (real-world paths 4.89, BSM at ctx vol 3.12) vol pts
+  SPY: 118 quotes; |IV err| model 1.80  (real-world paths 5.40, BSM at ctx vol 3.20) vol pts
+  SPY: 109 quotes; |IV err| model 1.91  (real-world paths 3.54, BSM at ctx vol 3.03) vol pts
+  SPY: 106 quotes; |IV err| model 2.67  (real-world paths 4.65, BSM at ctx vol 2.77) vol pts
+  SPY: 126 quotes; |IV err| model 1.58  (real-world paths 4.73, BSM at ctx vol 3.15) vol pts
+  SPY: 128 quotes; |IV err| model 1.81  (real-world paths 4.68, BSM at ctx vol 3.11) vol pts
+  SPY: 120 quotes; |IV err| model 1.48  (real-world paths 4.00, BSM at ctx vol 3.04) vol pts
+  SPY: 117 quotes; |IV err| model 1.74  (real-world paths 5.02, BSM at ctx vol 2.85) vol pts
+  SPY: 117 quotes; |IV err| model 1.44  (real-world paths 4.53, BSM at ctx vol 2.81) vol pts
+  SPY: 107 quotes; |IV err| model 1.35  (real-world paths 5.04, BSM at ctx vol 2.68) vol pts
+  SPY: 106 quotes; |IV err| model 1.70  (real-world paths 5.66, BSM at ctx vol 2.81) vol pts
+  SPY: 101 quotes; |IV err| model 2.24  (real-world paths 7.08, BSM at ctx vol 2.91) vol pts
+  SPY: 114 quotes; |IV err| model 1.98  (real-world paths 5.79, BSM at ctx vol 3.13) vol pts
+  SPY: 123 quotes; |IV err| model 1.15  (real-world paths 3.43, BSM at ctx vol 2.92) vol pts
+  SPY: 102 quotes; |IV err| model 1.46  (real-world paths 4.42, BSM at ctx vol 2.65) vol pts
+  SPY: 105 quotes; |IV err| model 1.40  (real-world paths 4.48, BSM at ctx vol 2.21) vol pts
+  SPY: 99 quotes; |IV err| model 1.46  (real-world paths 5.00, BSM at ctx vol 2.37) vol pts
+  SPY: 96 quotes; |IV err| model 2.64  (real-world paths 5.75, BSM at ctx vol 2.84) vol pts
+  SPY: 102 quotes; |IV err| model 1.80  (real-world paths 6.13, BSM at ctx vol 2.62) vol pts
+  SPY: 98 quotes; |IV err| model 1.64  (real-world paths 5.29, BSM at ctx vol 2.67) vol pts
+  SPY: 99 quotes; |IV err| model 1.87  (real-world paths 5.17, BSM at ctx vol 2.62) vol pts
+  SPY: 95 quotes; |IV err| model 2.58  (real-world paths 5.45, BSM at ctx vol 2.54) vol pts
+  SPY: 97 quotes; |IV err| model 1.31  (real-world paths 3.86, BSM at ctx vol 2.13) vol pts
+  SPY: 100 quotes; |IV err| model 1.57  (real-world paths 4.97, BSM at ctx vol 2.90) vol pts
+  SPY: 101 quotes; |IV err| model 1.07  (real-world paths 4.04, BSM at ctx vol 2.27) vol pts
+  SPY: 98 quotes; |IV err| model 0.87  (real-world paths 3.94, BSM at ctx vol 2.14) vol pts
+  SPY: 99 quotes; |IV err| model 1.90  (real-world paths 3.92, BSM at ctx vol 2.59) vol pts
+  SPY: 98 quotes; |IV err| model 1.30  (real-world paths 3.75, BSM at ctx vol 2.41) vol pts
+  SPY: 106 quotes; |IV err| model 1.21  (real-world paths 5.52, BSM at ctx vol 2.12) vol pts
+  SPY: 103 quotes; |IV err| model 1.82  (real-world paths 3.78, BSM at ctx vol 2.03) vol pts
+  SPY: 100 quotes; |IV err| model 1.04  (real-world paths 5.02, BSM at ctx vol 2.23) vol pts
+  SPY: 100 quotes; |IV err| model 1.58  (real-world paths 4.86, BSM at ctx vol 2.38) vol pts
+  SPY: 100 quotes; |IV err| model 2.32  (real-world paths 3.92, BSM at ctx vol 2.48) vol pts
+  SPY: 117 quotes; |IV err| model 1.56  (real-world paths 3.74, BSM at ctx vol 2.50) vol pts
+  SPY: 104 quotes; |IV err| model 1.17  (real-world paths 3.79, BSM at ctx vol 2.31) vol pts
+  SPY: 106 quotes; |IV err| model 1.64  (real-world paths 3.60, BSM at ctx vol 1.97) vol pts
+  SPY: 105 quotes; |IV err| model 1.24  (real-world paths 3.82, BSM at ctx vol 2.09) vol pts
+  SPY: 102 quotes; |IV err| model 1.59  (real-world paths 4.09, BSM at ctx vol 2.43) vol pts
+  SPY: 97 quotes; |IV err| model 1.04  (real-world paths 4.15, BSM at ctx vol 2.64) vol pts
+  SPY: 91 quotes; |IV err| model 2.33  (real-world paths 4.85, BSM at ctx vol 2.49) vol pts
+  SPY: 91 quotes; |IV err| model 1.56  (real-world paths 5.65, BSM at ctx vol 2.68) vol pts
+  SPY: 99 quotes; |IV err| model 1.87  (real-world paths 5.62, BSM at ctx vol 3.40) vol pts
+  SPY: 95 quotes; |IV err| model 1.21  (real-world paths 3.72, BSM at ctx vol 2.95) vol pts
+  SPY: 104 quotes; |IV err| model 2.31  (real-world paths 7.21, BSM at ctx vol 4.10) vol pts
+  SPY: 103 quotes; |IV err| model 1.83  (real-world paths 5.52, BSM at ctx vol 3.52) vol pts
+  SPY: 99 quotes; |IV err| model 1.49  (real-world paths 5.72, BSM at ctx vol 3.37) vol pts
+  SPY: 96 quotes; |IV err| model 1.46  (real-world paths 4.37, BSM at ctx vol 3.18) vol pts
+  SPY: 100 quotes; |IV err| model 1.94  (real-world paths 4.53, BSM at ctx vol 4.63) vol pts
+  SPY: 111 quotes; |IV err| model 2.52  (real-world paths 6.27, BSM at ctx vol 4.90) vol pts
+  SPY: 109 quotes; |IV err| model 1.50  (real-world paths 3.67, BSM at ctx vol 3.91) vol pts
+  SPY: 105 quotes; |IV err| model 1.94  (real-world paths 4.42, BSM at ctx vol 3.60) vol pts
+  SPY: 99 quotes; |IV err| model 2.04  (real-world paths 3.59, BSM at ctx vol 3.72) vol pts
+  SPY: 98 quotes; |IV err| model 3.01  (real-world paths 4.24, BSM at ctx vol 3.95) vol pts
+[a6_pure_diffusion] 23188 quotes over 233 contexts; mean |IV error| vs market: 2.4542917729225633  (real-world: 5.116907603269945, BSM at ctx vol: 3.777778845832483)
+saved figs/spy/paths_a6_pure_diffusion.png
+done: pure_diffusion on spy
+# end 2026-11-29T15:12:14-05:00 exit 0 elapsed 109s

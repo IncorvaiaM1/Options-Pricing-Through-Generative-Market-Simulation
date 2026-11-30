@@ -1,0 +1,230 @@
+{
+ "tag": "full3",
+ "data": {
+  "megacap_tech": {
+   "data": "bench_data/real/megacap_tech",
+   "started_at": 1795899159.5278046,
+   "started": "2026-11-28T15:52:39",
+   "models": [
+    "ar_diffusion",
+    "ar_token"
+   ],
+   "warnings": [
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "real",
+    "tickers": [
+     "AAPL",
+     "AMZN",
+     "GOOGL",
+     "META",
+     "MSFT",
+     "NVDA"
+    ],
+    "ctx_len": 64,
+    "horizon": 20,
+    "n_train": 17023,
+    "n_val": 1752,
+    "n_eval": 978,
+    "scale": 0.020005465939392755,
+    "train_end": "2021-12-31",
+    "val_end": "2023-06-30",
+    "ks": [
+     -2,
+     -1.5,
+     -1,
+     -0.5,
+     0,
+     0.5,
+     1,
+     1.5,
+     2
+    ],
+    "r_mean": 0.044351104095669606,
+    "nu": null,
+    "data_seed": null
+   }
+  },
+  "spy": {
+   "data": "bench_data/real/spy",
+   "started_at": 1795900955.2195177,
+   "started": "2026-11-28T16:22:35",
+   "models": [
+    "bsm",
+    "bootstrap",
+    "garch",
+    "ar_diffusion",
+    "ar_token",
+    "rnade",
+    "gan",
+    "sde_gan",
+    "pure_diffusion",
+    "path_flow_t"
+   ],
+   "warnings": [
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "real",
+    "tickers": [
+     "SPY"
+    ],
+    "ctx_len": 64,
+    "horizon": 20,
+    "n_train": 1928,
+    "n_val": 167,
+    "n_eval": 233,
+    "scale": 0.011755434883980821,
+    "train_end": "2024-11-25",
+    "val_end": "2025-11-25",
+    "ks": [
+     -2,
+     -1.5,
+     -1,
+     -0.5,
+     0,
+     0.5,
+     1,
+     1.5,
+     2
+    ],
+    "r_mean": 0.036881802644852406,
+    "nu": null,
+    "data_seed": null
+   }
+  },
+  "A128_n20k": {
+   "data": "bench_data/A128_n20k",
+   "started_at": 1795904289.325854,
+   "started": "2026-11-28T17:18:09",
+   "models": [
+    "ar_diffusion",
+    "ar_token"
+   ],
+   "warnings": [
+    "n_train = 20000: AR+diffusion only beat the token head at 200k windows (results/v1); export with --n_train 200000 for the main table",
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "synthetic",
+    "r": 0.0,
+    "ctx_len": 64,
+    "horizon": 20,
+    "n_train": 20000,
+    "n_val": 2000,
+    "n_eval": 128,
+    "nu": 5.0,
+    "data_seed": 0,
+    "scale": 0.01256397645920515,
+    "garch": {
+     "annual_vol": 0.2,
+     "alpha": 0.08,
+     "beta": 0.9,
+     "nu": 5.0
+    },
+    "ks": [
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "subsampled_from": "bench_data/A128"
+   }
+  },
+  "A128_n50k": {
+   "data": "bench_data/A128_n50k",
+   "started_at": 1795907061.1763206,
+   "started": "2026-11-28T18:04:21",
+   "models": [
+    "ar_diffusion",
+    "ar_token"
+   ],
+   "warnings": [
+    "n_train = 50000: AR+diffusion only beat the token head at 200k windows (results/v1); export with --n_train 200000 for the main table",
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "synthetic",
+    "r": 0.0,
+    "ctx_len": 64,
+    "horizon": 20,
+    "n_train": 50000,
+    "n_val": 2000,
+    "n_eval": 128,
+    "nu": 5.0,
+    "data_seed": 0,
+    "scale": 0.012563610449433327,
+    "garch": {
+     "annual_vol": 0.2,
+     "alpha": 0.08,
+     "beta": 0.9,
+     "nu": 5.0
+    },
+    "ks": [
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "subsampled_from": "bench_data/A128"
+   }
+  },
+  "A128": {
+   "data": "bench_data/A128",
+   "started_at": 1795909867.7299588,
+   "started": "2026-11-28T18:51:07",
+   "models": [
+    "ar_diffusion",
+    "ar_token"
+   ],
+   "warnings": [
+    "fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)"
+   ],
+   "config": {
+    "kind": "synthetic",
+    "r": 0.0,
+    "ctx_len": 64,
+    "horizon": 20,
+    "n_train": 200000,
+    "n_val": 2000,
+    "n_eval": 128,
+    "nu": 5.0,
+    "data_seed": 0,
+    "scale": 0.012587792208129245,
+    "garch": {
+     "annual_vol": 0.2,
+     "alpha": 0.08,
+     "beta": 0.9,
+     "nu": 5.0
+    },
+    "ks": [
+     -4,
+     -3,
+     -2,
+     -1,
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  }
+ },
+ "created": "2026-11-28T15:52:25",
+ "git": "421722f19dea279b4bb236868014e8b856bb7165",
+ "git_dirty": true,
+ "host": "atl1-1-03-011-3-0.pace.gatech.edu",
+ "python": "3.11.17"
+}

@@ -1,0 +1,96 @@
+# run_model.sh ar_diffusion bench_data/A128 --seed 2
+# start 2026-11-29T17:23:07-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git 421722f (dirty)  RUN_TAG=full3
+# env QUICK= N_PATHS=16384 MARKET=  data {'kind': 'synthetic', 'n_train': 200000, 'n_eval': 128}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+devices: [CudaDevice(id=0)]
+train (200000, 84)  scale(daily std)=0.01259  max|x|=111.6 std units
+params: 2,088,321
+step      1  train 1.0018  val 1.0042     28.2s
+step    250  train 0.2519  val 0.2573     31.4s
+step    500  train 0.2474  val 0.2487     34.6s
+step    750  train 0.2469  val 0.2482     37.8s
+step   1000  train 0.2482  val 0.2482     41.1s
+step   1250  train 0.2469  val 0.2484     44.3s
+step   1500  train 0.2483  val 0.2478     47.5s
+step   1750  train 0.2438  val 0.2479     50.8s
+step   2000  train 0.2502  val 0.2480     54.0s
+step   2250  train 0.2509  val 0.2480     57.2s
+step   2500  train 0.2473  val 0.2479     60.5s
+step   2750  train 0.2571  val 0.2480     63.7s
+step   3000  train 0.2517  val 0.2479     66.9s
+step   3250  train 0.2419  val 0.2479     70.2s
+step   3500  train 0.2474  val 0.2479     73.4s
+step   3750  train 0.2495  val 0.2479     76.6s
+step   4000  train 0.2443  val 0.2478     79.9s
+step   4250  train 0.2410  val 0.2478     83.1s
+step   4500  train 0.2498  val 0.2477     86.3s
+step   4750  train 0.2449  val 0.2479     89.6s
+step   5000  train 0.2494  val 0.2477     92.8s
+step   5250  train 0.2450  val 0.2477     96.0s
+step   5500  train 0.2468  val 0.2481     99.3s
+step   5750  train 0.2479  val 0.2478    102.5s
+step   6000  train 0.2501  val 0.2478    105.7s
+step   6250  train 0.2478  val 0.2478    109.0s
+step   6500  train 0.2445  val 0.2477    112.2s
+step   6750  train 0.2480  val 0.2478    115.4s
+step   7000  train 0.2538  val 0.2478    118.7s
+step   7250  train 0.2481  val 0.2478    121.9s
+step   7500  train 0.2452  val 0.2477    125.2s
+step   7750  train 0.2439  val 0.2478    128.4s
+step   8000  train 0.2473  val 0.2477    131.6s
+step   8250  train 0.2473  val 0.2477    134.9s
+step   8500  train 0.2444  val 0.2478    138.1s
+step   8750  train 0.2455  val 0.2478    141.3s
+step   9000  train 0.2470  val 0.2478    144.6s
+step   9250  train 0.2438  val 0.2477    147.8s
+step   9500  train 0.2454  val 0.2478    151.0s
+step   9750  train 0.2433  val 0.2477    154.3s
+step  10000  train 0.2457  val 0.2477    157.5s
+step  10250  train 0.2401  val 0.2478    160.7s
+step  10500  train 0.2432  val 0.2477    164.0s
+step  10750  train 0.2477  val 0.2477    167.2s
+step  11000  train 0.2410  val 0.2477    170.5s
+step  11250  train 0.2492  val 0.2477    173.7s
+step  11500  train 0.2489  val 0.2477    176.9s
+step  11750  train 0.2473  val 0.2477    180.2s
+step  12000  train 0.2416  val 0.2477    183.4s
+step  12250  train 0.2446  val 0.2477    186.6s
+step  12500  train 0.2471  val 0.2477    189.9s
+step  12750  train 0.2428  val 0.2478    193.1s
+step  13000  train 0.2478  val 0.2477    196.3s
+step  13250  train 0.2422  val 0.2477    199.6s
+step  13500  train 0.2492  val 0.2476    202.8s
+step  13750  train 0.2483  val 0.2477    206.1s
+step  14000  train 0.2423  val 0.2476    209.3s
+step  14250  train 0.2490  val 0.2477    212.5s
+step  14500  train 0.2489  val 0.2477    215.8s
+step  14750  train 0.2460  val 0.2477    219.0s
+step  15000  train 0.2465  val 0.2477    222.2s
+step  15250  train 0.2471  val 0.2477    225.5s
+step  15500  train 0.2487  val 0.2476    228.7s
+step  15750  train 0.2527  val 0.2476    231.9s
+step  16000  train 0.2424  val 0.2476    235.2s
+step  16250  train 0.2460  val 0.2476    238.4s
+step  16500  train 0.2485  val 0.2476    241.7s
+step  16750  train 0.2447  val 0.2477    244.9s
+step  17000  train 0.2526  val 0.2476    248.1s
+step  17250  train 0.2507  val 0.2477    251.4s
+step  17500  train 0.2427  val 0.2476    254.6s
+step  17750  train 0.2488  val 0.2477    257.8s
+step  18000  train 0.2405  val 0.2476    261.1s
+step  18250  train 0.2441  val 0.2476    264.3s
+step  18500  train 0.2408  val 0.2476    267.5s
+step  18750  train 0.2455  val 0.2476    270.8s
+step  19000  train 0.2381  val 0.2476    274.0s
+step  19250  train 0.2455  val 0.2476    277.3s
+step  19500  train 0.2492  val 0.2476    280.5s
+step  19750  train 0.2467  val 0.2476    283.7s
+step  20000  train 0.2430  val 0.2476    287.0s
+keeping step 19500 (best val 0.2476); last step 20000 had val 0.2476
+saved runs/A128/ar_diffusion_s2/ckpt.pkl
+wrote runs/A128/ar_diffusion_s2/samples.npy (128, 16384, 20) in 318.9s
+fatnarwhal-quant not installed: skipping the hedging metric (pip install fatnarwhal-quant)
+[ar_diffusion_s2] IV err ATM 0.38  wings 1.00  wings|stressed 1.23 vol pts; asian rel err 2.2%; ACF|r| 0.110 (true 0.118); explosive 2.62e-07
+saved figs/A128/paths_ar_diffusion_s2.png
+done: ar_diffusion on A128
+# end 2026-11-29T17:33:55-05:00 exit 0 elapsed 648s

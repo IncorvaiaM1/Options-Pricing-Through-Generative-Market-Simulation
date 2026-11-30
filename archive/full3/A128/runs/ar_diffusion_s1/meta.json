@@ -1,0 +1,6 @@
+{
+ "label": "ar_diffusion_s1",
+ "n_params": 2088321,
+ "train_seconds": 289.3533344268799,
+ "gen_seconds": 318.7984356880188
+}

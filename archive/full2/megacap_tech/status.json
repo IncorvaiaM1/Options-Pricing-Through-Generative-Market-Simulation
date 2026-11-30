@@ -32,21 +32,21 @@
  {
   "model": "ar_diffusion",
   "status": "ok",
-  "minutes": 39.4,
+  "minutes": 23.5,
   "label": "ar_diffusion",
-  "n_params": 2088321,
-  "train_s": 69.25022339820862,
-  "gen_s": 1190.448972940445,
+  "n_params": 1373121,
+  "train_s": 56.78533625602722,
+  "gen_s": 714.9494872093201,
   "error": ""
  },
  {
   "model": "ar_token",
   "status": "ok",
-  "minutes": 22.4,
+  "minutes": 5.9,
   "label": "ar_token256q_mean",
-  "n_params": 837504,
-  "train_s": 33.01565432548523,
-  "gen_s": 645.3373460769653,
+  "n_params": 122304,
+  "train_s": 22.076810598373413,
+  "gen_s": 187.89750456809998,
   "error": ""
  },
  {

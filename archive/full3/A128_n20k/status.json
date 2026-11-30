@@ -1,0 +1,62 @@
+[
+ {
+  "model": "ar_diffusion",
+  "status": "ok",
+  "minutes": 10.9,
+  "label": "ar_diffusion",
+  "n_params": 2088321,
+  "train_s": 290.36135745048523,
+  "gen_s": 318.96508717536926,
+  "error": ""
+ },
+ {
+  "model": "ar_token",
+  "status": "ok",
+  "minutes": 5.7,
+  "label": "ar_token256q_mean",
+  "n_params": 837504,
+  "train_s": 103.42471694946289,
+  "gen_s": 172.0283007621765,
+  "error": ""
+ },
+ {
+  "model": "ar_diffusion_s1",
+  "status": "ok",
+  "minutes": 11.2,
+  "label": "ar_diffusion_s1",
+  "n_params": 2088321,
+  "train_s": 300.58539390563965,
+  "gen_s": 318.8931164741516,
+  "error": ""
+ },
+ {
+  "model": "ar_diffusion_s2",
+  "status": "ok",
+  "minutes": 10.8,
+  "label": "ar_diffusion_s2",
+  "n_params": 2088321,
+  "train_s": 290.7605769634247,
+  "gen_s": 319.1287851333618,
+  "error": ""
+ },
+ {
+  "model": "ar_token_s1",
+  "status": "ok",
+  "minutes": 5.2,
+  "label": "ar_token256q_mean_s1",
+  "n_params": 837504,
+  "train_s": 110.495680809021,
+  "gen_s": 172.30619621276855,
+  "error": ""
+ },
+ {
+  "model": "ar_token_s2",
+  "status": "ok",
+  "minutes": 5.0,
+  "label": "ar_token256q_mean_s2",
+  "n_params": 837504,
+  "train_s": 105.00760650634766,
+  "gen_s": 172.26258993148804,
+  "error": ""
+ }
+]
