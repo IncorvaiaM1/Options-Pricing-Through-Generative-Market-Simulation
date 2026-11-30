@@ -21,7 +21,7 @@
 \title{Options Pricing Through Generative Market Simulation\\[3pt]
 \large Team write-up (informal draft): what we built, how it works, what we found}
 \author{ECE 6257 Final Project \quad Michael Incorvaia, Kian Chakamian, Rajan Sandhu, Yosep Rhe}
-\date{Draft, November 27, 2026 \quad (paper due December 7)}
+\date{Draft, November 30, 2026 \quad (paper due December 7)}
 
 \begin{document}
 \maketitle
@@ -45,19 +45,30 @@ notebook; nothing is typed in by hand.
 \item \textbf{The thesis we test.} Tokenized autoregressive models (Kronos-style: returns rounded into bins)
   should misprice deep out-of-the-money options because the rounding is coarsest exactly in the tails. An
   autoregressive transformer with a \emph{continuous} diffusion head (no rounding) should fix that at similar cost.
-\item \textbf{Synthetic result (exact ground truth, 3 seeds).} AR + diffusion beats AR + tokens at every strike.
-  The clearest win is in \textbf{stressed markets}: wing error $0.98$ vs $1.57$ vol points (37\% lower), and the
-  worst diffusion seed beats the best token seed. In calm markets the wing gain is modest (16\%). Both AR models
-  beat a fitted GARCH, the true model family.
+\item \textbf{Synthetic result (exact ground truth, 6 runs per model at 200k windows).} AR + diffusion beats AR +
+  tokens near the money (0.37 vs 0.47 vol pts) and in the wings of \textbf{stressed markets} (1.13 vs 1.57, 28\%
+  lower); both differences hold up statistically ($t\approx3.5$). In calm markets the wings are a tie (0.96 vs 1.03),
+  and the diffusion head varies more from run to run. Both AR models beat a fitted GARCH, the true model family.
+\item \textbf{Data size decides it.} With the same evaluation set, at 20k training windows the token head wins
+  everywhere; by 50k the diffusion head has caught up in stressed wings, and at 200k it leads. A continuous head
+  needs more data than a softmax over bins.
 \item \textbf{Real data (6 megacap stocks, backtest + 16{,}457 real option quotes from Massive).} Data is small
   (17k overlapping windows) and every neural model overfits within a few hundred steps. With best-validation
   checkpoints, the AR models and RNADE are calibrated (90\% intervals cover 89 to 92\% of outcomes) and beat
-  GARCH and Black-Scholes on forecast accuracy. Against market prices, AR + tokens (6.0 vol pts), pure diffusion
-  (6.4) and RNADE (6.8) beat Black-Scholes at realized vol (7.7). AR + diffusion does \emph{not} (13.0): it
-  stops training too early and prices calls about 8 vol points too high.
-\item \textbf{Kian's notebook (RNADE on SPY, one year of real calls).} Clean pipeline and data; the $R^2=0.993$
-  headline does not measure skill (a flat-vol Black-Scholes gets 0.998). The real signal is a drift bias that
-  grows with maturity. A fixed notebook (risk-neutral pricing, puts, implied-vol evaluation) is ready.
+  GARCH and Black-Scholes on forecast accuracy. Against market prices, AR + tokens (6.0 to 6.1 vol pts), pure diffusion
+  (6.4) and RNADE (6.8) beat Black-Scholes at realized vol (7.7). AR + diffusion does \emph{not}, and it is
+  unstable from run to run (10.8 to 24.6): early stopping on validation loss halts the diffusion head before it has
+  learned the shape of the distribution, and the later it stops, the better it prices.
+\item \textbf{SPY, on Kian's split (1{,}928 training windows, 23k real quotes over 233 days).} Pure diffusion (2.45
+  vol pts), RNADE (3.01), GARCH (3.40) and AR + tokens (3.61) beat Black-Scholes at realized vol (3.78); AR +
+  diffusion is level with it (3.91). RNADE is the only model with essentially no bias at any strike: it reproduces
+  SPY's skew, where the others' smiles are too flat.
+\item \textbf{Kian's RNADE on SPY (the model that validated the idea in the pitch).} Extended with puts,
+  risk-neutral pricing and implied-vol evaluation, and run on the same SPY test year: 158{,}165 traded OTM options
+  over 240 days. On the slice that matches our harness it is the \textbf{most accurate model we have on SPY}
+  (1.97 vol pts vs 2.45 for the best harness model and 4.32 for Black-Scholes at realized vol), and its smile
+  follows SPY's skew. Pricing risk-neutrally instead of with real-world drift cut its near-the-money error from 3.3
+  to 2.0.
 \end{itemize}
 
 %=====================================================================================================
@@ -236,13 +247,11 @@ output parameterization alone.
 The 84-day window (64 context + 20 future) is one vector $x_{1:84}$, modeled as
 $p(x)=\prod_i p(x_i\mid x_{<i})$ with each conditional a $K$-component Gaussian mixture whose parameters come from a
 shared hidden layer $h_i=\sigma(W_{:,<i}x_{<i}+c)$. To generate a future, clamp the first 64 entries to the context
-and sample the last 20 one at a time. Harness version: hidden 64, $K=5$, 20k steps. Kian's notebook uses the same
-math with a 15-day context, 30-day forecast, $H=16$, $K=3$, on SPY (Section~\ref{sec:kian}).
+and sample the last 20 one at a time. Harness version: hidden 64, $K=5$, 20k steps. Kian's notebook (the model that validated the idea in the pitch) uses the same math with a 15-day context, 30-day forecast, $H=16$, $K=3$, on SPY (Section~\ref{sec:kian}).
 
 \subsection{A4 / A5: GANs}
 \textbf{A4} is a conditional WGAN-GP: an MLP maps (context features, noise) to 20 returns, passed through
-$\sinh$ so fat tails are reachable; a GRU critic scores real vs fake futures. It is a placeholder until a
-teammate's GAN is plugged in. \textbf{A5} is a neural SDE trained as a GAN (Kidger et al.\ 2021): a latent state
+$\sinh$ so fat tails are reachable; a GRU critic scores real vs fake futures. It is a placeholder until Rajan's GAN is plugged in. \textbf{A5} is a neural SDE trained as a GAN (Kidger et al.\ 2021): a latent state
 follows $dh=f(t,h,c)\,dt+g(t,h,c)\,dW_t$, integrated with 4 Euler steps per day, and the price is a readout of
 $h_t$. GANs never see a likelihood, so nothing forces them to cover rare events.
 
@@ -268,9 +277,11 @@ surfaces but were not part of the full runs; appendix material at most.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth]{synth_thesis_seeds.png}
-\caption{Mean $|$IV error$|$ by strike, 3 seeds each (lines = mean, bands = min to max over seeds), and the
-summary (bars = mean, whiskers = worst and best seed). 128 contexts, 16{,}384 paths each (\texttt{full2}).}
+\includegraphics[width=\linewidth]{synth_thesis_pooled.png}
+\caption{Mean $|$IV error$|$ by strike over 6 training runs per model (lines = mean, bands = min to max), and the
+summary (bars = mean, whiskers = $\pm1$ sd). 200k training windows, 128 contexts, 16{,}384 paths each. The 6 runs
+are rounds \texttt{full2} and \texttt{full3}: same seeds, but a change to how validation batches are drawn shifted
+the training random stream, so the two rounds are independent runs.}
 \end{figure}
 
 \begin{table}[H]
@@ -279,29 +290,59 @@ summary (bars = mean, whiskers = worst and best seed). 128 contexts, 16{,}384 pa
 \toprule
 & \textbf{ATM} & \textbf{wings} & \textbf{wings, stressed} & \textbf{Asian rel.\ err} & \textbf{up-and-out rel.\ err}\\
 \midrule
-AR + diffusion (3 seeds) & \textbf{0.32} [0.31, 0.33] & \textbf{0.88} [0.82, 0.92] & \textbf{0.98} [0.93, 1.02] & 1.9\% & 1.7\%\\
-AR + tokens (3 seeds) & 0.48 [0.44, 0.51] & 1.05 [0.96, 1.20] & 1.57 [1.40, 1.78] & 2.0\% & 1.7\%\\
+AR + diffusion (6 runs) & \textbf{0.37} $\pm$ 0.06 & \textbf{0.96} $\pm$ 0.16 & \textbf{1.13} $\pm$ 0.27 & 1.9\% & 1.7\%\\
+AR + tokens (6 runs) & 0.47 $\pm$ 0.03 & 1.03 $\pm$ 0.10 & 1.57 $\pm$ 0.16 & 2.0\% & 1.7\%\\
+\midrule
+$t$ (tokens $-$ diffusion) & 3.7 & 0.9 & 3.5 & & \\
 GARCH-$t$, fitted & 0.53 & 1.44 & 1.79 & 2.2\% & 1.6\%\\
 \bottomrule
 \end{tabular}}
-\caption{IV errors in vol points, mean [min, max] over seeds. Lower is better.}
+\caption{IV errors in vol points, mean $\pm$ sd over runs (Welch $t$ in the last row). Asian and barrier errors
+are from the \texttt{full2} seeds. Lower is better.}
 \end{table}
 
 \paragraph{What this says.}
 \begin{itemize}
-\item Diffusion beats tokens at every strike. The gap is biggest in \textbf{stressed} contexts (37\% lower wing
-  error, about $2\times$ at the deepest puts: 1.05 vs 2.05 at $k=-4$), and the seeds do not overlap there.
-\item In calm contexts the wing gain is modest (16\%) and at $k=\pm3$ the two are level. So the defensible claim is
-  ``continuous heads matter most when the market is stressed'', not ``tokens fail in all tails''.
-\item The token model is noticeably less stable across seeds (stressed wings 1.40 to 1.78).
+\item Diffusion wins near the money and in the wings of \textbf{stressed} contexts (28\% lower), both clearly
+  beyond run-to-run noise ($t\approx3.5$). In calm contexts the wings are a statistical tie. So the defensible claim
+  is ``continuous heads matter most when the market is stressed'', not ``tokens fail in all tails''.
+\item The diffusion head varies more between training runs (stressed wings 0.93 to 1.63 over 6 runs, tokens 1.40
+  to 1.78), so single-run comparisons can mislead; the first 3 seeds alone looked like a cleaner win (0.98 vs 1.57).
 \item Path-dependent options (Asian, barrier) come out about equal: the AR backbone gets the paths right either way.
 \item Volatility clustering: tokens 0.118, diffusion 0.112, truth 0.118; GARCH overshoots (0.151).
 \end{itemize}
 
-\note{\textbf{Data size matters.} In the first comparison (Oct, 20k training windows, 32 contexts) diffusion
-\emph{lost}: ATM error 5.15 vs 1.71, deep call ($k=+4$) 7.80 vs 3.28. At 200k windows it won (0.56 vs 1.03 ATM,
-2.22 vs 2.79 at $k=+4$). The diffusion head needs more data than a softmax over bins. Worth a small figure in the
-paper (data-size sweep with seeds).}
+\subsection{Data size decides which head wins}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{synth_data_size.png}
+\caption{Both AR models trained on 20k, 50k and 200k windows. The smaller sets are the first 20k and 50k windows of
+the 200k set, so all three share the same 128 evaluation contexts and true prices.}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{ATM}} & \multicolumn{2}{c}{\textbf{wings}} & \multicolumn{2}{c}{\textbf{wings, stressed}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{windows} & diffusion & tokens & diffusion & tokens & diffusion & tokens\\
+\midrule
+20k & 1.90 $\pm$ 1.78 & \textbf{1.04} $\pm$ 0.05 & 2.55 $\pm$ 1.24 & \textbf{1.69} $\pm$ 0.27 & 4.51 $\pm$ 3.38 & \textbf{2.61} $\pm$ 0.50\\
+50k & \textbf{0.65} $\pm$ 0.19 & 0.71 $\pm$ 0.07 & 1.57 $\pm$ 0.51 & \textbf{1.34} $\pm$ 0.06 & \textbf{1.71} $\pm$ 0.61 & 2.15 $\pm$ 0.15\\
+200k & \textbf{0.37} $\pm$ 0.06 & 0.47 $\pm$ 0.03 & \textbf{0.96} $\pm$ 0.16 & 1.03 $\pm$ 0.10 & \textbf{1.13} $\pm$ 0.27 & 1.57 $\pm$ 0.16\\
+\bottomrule
+\end{tabular}
+\caption{IV error, mean $\pm$ sd (3 runs at 20k and 50k, 6 at 200k).}
+\end{table}
+
+The token head is stable and improves slowly with data; the diffusion head starts far worse and far more erratic
+(one 20k run reached 8.4 vol points in stressed wings) and improves much faster, overtaking first in stressed wings
+and then near the money. Early stopping tells the same story: at 20k both models' validation loss bottoms out
+around step 2{,}000 to 4{,}000 of 20{,}000 and rises after; at 50k around 5{,}000 with little rise; at 200k the best
+step is the last. This is the cleanest single figure for the paper: the continuous head's advantage is real but
+it is paid for in data.
 
 \subsection{All models}
 
@@ -447,9 +488,140 @@ left = the model's puts are too cheap: market puts carry a crash premium a model
 \item Risk-neutral rescaling helps the drift-heavy models a lot (tokens 8.75 $\to$ 6.01).
 \end{itemize}
 
-\note{\textbf{Pending.} A regularized rerun of both AR models (dropout 0.1, $d=64$, 2 layers, same early
-stopping) was started but the PACE session ended before its results were archived, so this table still has the
-unregularized best-checkpoint runs. If it finishes, check whether AR + diffusion closes the gap.}
+\subsection{Regularization, and why AR + diffusion is unstable here}
+We reran both AR models with dropout 0.1 and a smaller backbone ($d=64$, 2 layers), still keeping the best
+validation step. Regularization did what it should for overfitting (AR + diffusion's validation loss at step
+3{,}000 is now 0.330, close to its best of 0.324; before it had blown up to 1.07) and calibration stays good (90\%
+coverage 0.93). But its market error depends strongly on where training stopped:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Model} & \textbf{run} & \textbf{kept step} & \textbf{market $|$IV err$|$}\\
+\midrule
+AR + diffusion & regularized, retry of Nov 26 & 275 & 24.6\\
+AR + diffusion & unregularized, best checkpoint (table above) & 425 & 13.0\\
+AR + diffusion & regularized, round 3 & 550 & 10.8\\
+\midrule
+AR + tokens & unregularized / regularized & 275 / 650 & 6.0 / 6.1\\
+\bottomrule
+\end{tabular}
+\caption{Real megacap data. The later the diffusion head stops, the better it prices; the token head is stable.}
+\end{table}
+
+The diffusion loss (noise prediction) keeps falling only slowly while the head is still learning the
+\emph{shape} of the next-return distribution, so early stopping on it stops too soon on small data. The token
+head's cross-entropy is a much more direct signal. A better stopping rule for the diffusion head (e.g.\ select on
+held-out calibration, or a longer patience) is the obvious next fix; for the paper, the honest statement is that
+on small real datasets the diffusion head is the harder one to train.
+
+%=====================================================================================================
+\section{SPY: our models on Kian's split}\label{sec:spy}
+
+To compare directly with Kian's notebook we ran every harness model on SPY with his setup: 10 years of SPY (from
+2016-11-28), train to 2024-11-25, validate to 2025-11-25, test on the last year, one context every trading day.
+That leaves only 1{,}928 training windows, so every neural model stopped very early (AR + diffusion step 300, AR +
+tokens 200, pure diffusion 400, path flow 200). Market prices: Massive SPY options on 233 test days, the expiry
+closest to 20 trading days, a median of 132 traded OTM options per day (SPY is far more liquid than single stocks),
+23{,}188 quotes after filters; spot from parity on all 233 days.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{market, risk-neutral $|$IV err$|$}} & & \multicolumn{3}{c}{\textbf{backtest}}\\
+\cmidrule(lr){2-5}\cmidrule(lr){7-9}
+\textbf{Model} & \textbf{all} & \textbf{put wing} & \textbf{ATM} & \textbf{call wing} & & \textbf{CRPS} & \textbf{90\% cov.} & \textbf{below 5\%}\\
+\midrule
+Pure diffusion & \textbf{2.45} & 3.44 & \textbf{2.00} & 2.56 & & 0.0209 & 0.871 & 0.060\\
+RNADE & 3.01 & 3.53 & 3.02 & 2.06 & & 0.0211 & 0.824 & 0.069\\
+GARCH-$t$ & 3.40 & 4.37 & 2.53 & 4.69 & & \textbf{0.0199} & 0.910 & 0.047\\
+AR + tokens & 3.61 & \textbf{2.30} & 3.89 & 4.61 & & 0.0208 & 0.957 & 0.009\\
+Bootstrap & 3.73 & 7.51 & 2.60 & 1.56 & & 0.0236 & 0.845 & 0.073\\
+Black-Scholes at realized vol & 3.78 & 7.56 & 2.63 & \textbf{1.59} & & 0.0206 & 0.867 & 0.056\\
+AR + diffusion & 3.91 & 3.99 & 3.71 & 4.74 & & 0.0206 & 0.893 & 0.039\\
+Neural SDE (GAN) & 11.46 & 9.59 & 11.43 & 2.82 & & 0.0382 & 0.150 & 0.549\\
+Conditional GAN & 12.38 & 6.06 & 12.33 & 2.29 & & 0.0372 & 0.082 & 0.575\\
+Path flow ($t$) & 64.35 & 57.42 & 64.86 & 76.46 & & 0.0215 & 0.845 & 0.073\\
+\bottomrule
+\end{tabular}}
+\caption{SPY, 233 test days (Nov 2025 to Oct 2026). Market error in vol points (put wing $k\in[-2.5,-1.5]$, ATM
+$[-0.5,0.5]$, call wing $[1.5,2.5]$); backtest on the 20-day return (targets: coverage 0.90, below-5\% 0.05).}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{spy_market_clean.png}
+\caption{SPY against the market by moneyness (GANs and path flow left out; see the table). Right: RNADE's error is
+flat around zero at every strike; the other models are too cheap on puts and too expensive on calls, i.e.\ their
+smiles are flatter than SPY's skew.}
+\end{figure}
+
+\paragraph{What this says.}
+\begin{itemize}
+\item On a liquid index everything is much closer to the market than on single stocks (2.5 to 4 vol points instead
+  of 6 to 13), and pure diffusion, RNADE, GARCH and AR + tokens all beat Black-Scholes at realized vol.
+\item \textbf{RNADE is the only model that gets SPY's skew}: signed error between $-0.3$ and $+0.6$ at every
+  strike. Black-Scholes, by construction flat, is good on calls and badly underprices puts (7.6 points in the put
+  wing); the AR models and GARCH sit in between.
+\item With under 2k windows, AR + diffusion is level with Black-Scholes, again the data-size story.
+\item Calibration is mixed: AR + tokens' bands are too wide (95.7\% coverage), RNADE's a bit narrow (82\%); GARCH is
+  best on CRPS. The GANs fail badly on this little data.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{spy_market_smiles.png}
+\caption{One SPY day (2026-10-29, expiry 2026-11-20): market smile (dots) and every model's smile.}
+\end{figure}
+
+\subsection{Kian's RNADE on the same days}
+Kian's extended notebook (Section~\ref{sec:kian}) prices every traded SPY option with 10 to 30 trading days left on
+the same test year. To line it up with the harness we take the slice that matches what the harness prices: expiries
+16 to 20 trading days out, $|k|\le2.5$, the same volume and price filters, implied vol with $r=4\%$, $q=1.2\%$.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{SPY, $|$IV err$|$ vs market (vol pts)} & \textbf{all} & \textbf{put wing} & \textbf{ATM} & \textbf{call wing} & \textbf{quotes}\\
+\midrule
+\textbf{Kian's RNADE, risk-neutral} & \textbf{1.97} & 2.33 & \textbf{1.97} & \textbf{1.57} & 26{,}203\\
+Kian's RNADE, real-world drift & 2.70 & 2.43 & 3.29 & 1.91 & 26{,}203\\
+Black-Scholes at 20-day realized vol & 4.32 & 7.90 & 3.27 & 1.77 & 26{,}203\\
+\midrule
+Harness: pure diffusion & 2.45 & 3.44 & 2.00 & 2.56 & 23{,}188\\
+Harness: AR + tokens & 3.61 & \textbf{2.30} & 3.89 & 4.61 & 23{,}188\\
+Harness: RNADE & 3.01 & 3.53 & 3.02 & 2.06 & 23{,}188\\
+Harness: Black-Scholes at 64-day realized vol & 3.78 & 7.56 & 2.63 & 1.59 & 23{,}188\\
+\bottomrule
+\end{tabular}
+\caption{Same SPY test year. The two slices are close but not identical (Kian: every expiry 16 to 20 trading days
+out, moneyness in 20-day realized vol; harness: the one expiry closest to 20 days, moneyness in 64-day realized
+vol), so compare within each block first and across blocks with that in mind.}
+\end{table}
+
+\begin{itemize}
+\item Kian's RNADE is the most accurate SPY model we have: 1.97 vol points overall and better than Black-Scholes in
+  every bucket, with a near-constant bias of about $-0.9$ (a slightly low level, but the right skew shape; a small
+  negative bias is what the volatility risk premium predicts).
+\item It beats the harness RNADE (3.01) even though the harness version is bigger. The main design differences are a
+  15-day instead of 64-day context, a 30-day forecast window, percent changes instead of log returns and full-batch
+  training. A short context lets the model react to the current volatility regime faster; that is our best guess
+  for the gap, and a quick ablation (harness RNADE with a 15-day context) would test it.
+\item Risk-neutral pricing matters most near the money (3.29 $\to$ 1.97): that is exactly the drift effect seen in his
+  original notebook.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{kian_ext_cell16.png}
+\caption{Kian's extended notebook on the full set (158{,}165 OTM quotes, 10 to 30 trading days). Left: error by
+moneyness for the risk-neutral and real-world versions and Black-Scholes at realized vol. Right: the average smile;
+the model follows SPY's skew from $-3$ to $+2$ std and only misses the extremes (deep puts 29\% vs the market's 40\%,
+and the market's upturn in far calls).}
+\end{figure}
 
 %=====================================================================================================
 \section{Kian's RNADE on SPY (one year of real calls)}\label{sec:kian}
@@ -461,7 +633,7 @@ match), 15-day context, 30-day forecast, $H=16$ hidden units, $K=3$ mixture comp
 2 years before the end, validate on the year after, test on the last year (no look-ahead). Full-batch training
 with early stopping (converged at epoch 1{,}055). Each row priced with 10{,}000 generated paths, discounted at 4\%.
 
-\paragraph{Results, and what they do and don't show.}
+\paragraph{Results, and how they line up with the harness.}
 \begin{table}[H]
 \centering\small
 \begin{tabular}{@{}lcc@{}}
@@ -473,8 +645,9 @@ Intrinsic value only, $\max(S-Ke^{-rT},0)$ (no model) & 0.988 & n/a\\
 Black-Scholes at a flat 15\% vol & \textbf{0.998} & \textbf{1.55}\\
 \bottomrule
 \end{tabular}
-\caption{$R^2$ on prices across strikes is dominated by how far in or out of the money each option is, so it is
-near 1 for any reasonable pricer and cannot rank models.}
+\caption{Because the rows span deep in-the-money to far out-of-the-money strikes, price $R^2$ comes out high for
+every pricer, simple baselines included. For the paper we therefore compare in implied vol by moneyness, where
+differences between models are easier to see.}
 \end{table}
 
 \begin{figure}[H]
@@ -484,17 +657,29 @@ near 1 for any reasonable pricer and cannot rank models.}
 near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}
 \end{figure}
 
-The real signal is the \textbf{drift}: the model prices with real-world paths, and SPY's 2015 to 2024 drift is well
-above the 4\% rate, so calls come out too expensive, more so the longer the option lives (+\$1.36 / +\$2.05 / +\$3.13
-at 1-10 / 11-20 / 21-30 trading days). The ``model closer to realized payoff in 38\% of rows'' statistic is one year
-of one price path with about 10 overlapping rows per contract, so it is mostly noise.
+The clearest pattern is a \textbf{drift effect}: pricing with real-world paths carries SPY's historical drift
+(2015 to 2024, well above the 4\% rate) into the prices, so calls come out a bit high, more so for longer expiries
+(+\$1.36 / +\$2.05 / +\$3.13 at 1-10 / 11-20 / 21-30 trading days). Risk-neutral pricing, as in the harness, takes this
+out. The realized-payoff comparison covers one year of a single price path, so it reads best alongside the
+market comparison.
 
-\paragraph{Fixed notebook} (\texttt{kian/kian\_project/ECE\_6257\_Final\_Project\_fixed.ipynb}, outside the repo):
-same model and split, plus (1) calls \emph{and} puts, (2) risk-neutral pricing (paths rescaled to the forward with
+\paragraph{Extended notebook} (\texttt{kian/kian\_project/ECE\_6257\_Final\_Project\_fixed.ipynb}, outside the repo):
+Kian's model and split, plus (1) calls \emph{and} puts, (2) risk-neutral pricing (paths rescaled to the forward with
 $q=1.2\%$; the old price is kept for comparison), (3) implied-vol evaluation by moneyness and maturity on OTM, traded
 options against Black-Scholes at trailing realized vol, (4) one set of paths per date (minutes instead of 119k
-separate generations), (5) the API key read from \texttt{\textasciitilde/.massive/keys}. Tested end to end on stand-in
-data; not yet run on the real SPY data.
+separate generations), (5) the API key read from \texttt{\textasciitilde/.massive/keys}. Run on the real data (Nov 30): 269{,}490 option-days (120k calls, 149k puts), 240 dates; 158{,}165 traded OTM
+quotes after filters. Risk-neutral IV error 3.03 vol pts on the full set (real-world 3.66, Black-Scholes at 20-day
+realized vol 9.99, most of that in the deep put wing where Black-Scholes is flat and the market is not); 1.97 on
+the harness-matched slice (Section~\ref{sec:spy}). Against realized payoffs, the risk-neutral price was closer than
+the market price on 64\% of OTM rows (mean absolute gap \$4.35 vs \$4.47); that is one year of one price path, so
+it is best read next to the market comparison.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{kian_ext_cell18.png}
+\caption{Mean absolute gap between price and discounted realized payoff by day, model vs market. The spikes are
+large SPY moves (March and October 2026), where both are far from what happened.}
+\end{figure}
 
 %=====================================================================================================
 \section{Running things (cheat sheet)}
@@ -528,22 +713,28 @@ One GPU job at a time: two JAX processes on one GPU both try to grab most of its
 \paragraph{Claims supported by the data.}
 \begin{enumerate}
 \item With enough data, a continuous diffusion head prices options more accurately than a token head on the same
-  backbone, most clearly in stressed markets (synthetic, exact truth, 3 seeds).
-\item The advantage depends on data size: at 20k windows the token head wins.
+  backbone near the money and in stressed markets (synthetic, exact truth, 6 runs, $t\approx3.5$); in calm wings the
+  two tie.
+\item The advantage is bought with data: at 20k windows the token head wins everywhere, by 50k diffusion catches up
+  in stressed wings, at 200k it leads (same evaluation set throughout). The diffusion head is also less stable
+  between runs.
 \item On real data (17k overlapping windows) every neural simulator overfits fast; with early stopping the
   likelihood-based AR models are calibrated and beat GARCH and Black-Scholes on forecast accuracy, while GANs are
   overconfident.
-\item Against real option prices, three generative models beat Black-Scholes at realized vol; the diffusion head
-  does not, and the most likely reason is the same data limitation as in point 2.
+\item Against real option prices, several generative models beat Black-Scholes at realized vol on both single
+  stocks (megacaps) and the index (SPY). The AR diffusion head does not; on small real data its early stopping
+  triggers too soon and its pricing varies a lot between runs (the same data limitation as in point 2).
+\item On SPY, the RNADE family gets the market's skew right where the other models' smiles are too flat, and
+  Kian's RNADE, priced risk-neutrally, is the most accurate SPY model we have (1.97 vol pts vs 4.32 for
+  Black-Scholes at realized vol).
 \item All return-trained models underprice crash protection relative to the market (volatility risk premium).
 \end{enumerate}
 
 \paragraph{Left to do (in order).}
 \begin{enumerate}
-\item Rerun the regularized AR models on real data (one command, about 35 min) and update Section 7.3.
-\item Data-size sweep on synthetic (e.g.\ 20k / 50k / 200k windows, 3 seeds each) for the figure behind claim 2.
-\item Run Kian's fixed notebook on SPY (calls + puts, implied-vol evaluation) for a second real-market data point.
-\item Teammate GAN into the harness (A4 is a placeholder); decide what to do with the path flow (fewer steps or drop).
+\item Optional: harness RNADE with a 15-day context, to test why Kian's RNADE beats it.
+\item Optional: a better stopping rule for the diffusion head on real data (select on held-out calibration).
+\item Rajan's GAN into the harness (A4 is a placeholder until then); decide what to do with the path flow (fewer steps or drop).
 \item Write the paper (ICML style, 4 to 6 pages): Sections 4 to 7 here are the method and results; Track B and the
   failure modes go in the appendix.
 \end{enumerate}

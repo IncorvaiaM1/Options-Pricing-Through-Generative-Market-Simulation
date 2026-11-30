@@ -114,7 +114,7 @@ def plot_paths(a):
     idx, names = pick_contexts(a.data)
     ctx = np.load(os.path.join(a.data, "eval_ctx.npy")).astype(np.float64)
     tkind, tp = truth_paths(a.data)
-    show_hist = 30
+    show_hist = min(30, ctx.shape[1])
     for sp in a.samples:
         lab = label_of(sp)
         smp = np.load(sp).astype(np.float64)
