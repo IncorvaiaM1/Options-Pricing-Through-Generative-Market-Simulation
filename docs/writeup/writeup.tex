@@ -68,7 +68,8 @@ notebook; nothing is typed in by hand.
   over 240 days. On the slice that matches our harness it is the \textbf{most accurate model we have on SPY}
   (1.97 vol pts vs 2.45 for the best harness model and 4.32 for Black-Scholes at realized vol), and its smile
   follows SPY's skew. Pricing risk-neutrally instead of with real-world drift cut its near-the-money error from 3.3
-  to 2.0.
+  to 2.0. Giving the harness RNADE the same 15-day context cuts its error from 3.01 to 2.46 (best in the
+  harness), which explains about half of the gap; a shorter context does not help the other models.
 \end{itemize}
 
 %=====================================================================================================
@@ -608,10 +609,53 @@ vol), so compare within each block first and across blocks with that in mind.}
   negative bias is what the volatility risk premium predicts).
 \item It beats the harness RNADE (3.01) even though the harness version is bigger. The main design differences are a
   15-day instead of 64-day context, a 30-day forecast window, percent changes instead of log returns and full-batch
-  training. A short context lets the model react to the current volatility regime faster; that is our best guess
-  for the gap, and a quick ablation (harness RNADE with a 15-day context) would test it.
+  training. The ablation below shows the context length accounts for about half of the gap.
 \item Risk-neutral pricing matters most near the money (3.29 $\to$ 1.97): that is exactly the drift effect seen in his
   original notebook.
+\end{itemize}
+
+\subsection{Ablation: the harness with a 15-day context}
+To test the context-length explanation we re-exported SPY with a 15-day context (same split, same Massive quotes)
+and reran RNADE, pure diffusion and Black-Scholes (whose realized vol now also comes from the last 15 days). One
+seed each, 8{,}192 paths, run \texttt{full4}. Bucket columns are the averages of the 0.5-std moneyness bins in each
+range, computed the same way for both rows.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llcccc c ccc@{}}
+\toprule
+& & \multicolumn{4}{c}{\textbf{$|$IV err$|$ vs market (vol pts)}} & & \multicolumn{3}{c}{\textbf{backtest}}\\
+\cmidrule{3-6}\cmidrule{8-10}
+\textbf{model} & \textbf{context} & \textbf{all} & \textbf{put wing} & \textbf{ATM} & \textbf{call wing} & & \textbf{CRPS} & \textbf{cov.\,90} & \textbf{below 5\%}\\
+\midrule
+RNADE & 64 days & 3.01 & 3.53 & 3.04 & 2.06 & & 0.0211 & 0.824 & 0.069\\
+RNADE & \textbf{15 days} & \textbf{2.46} & \textbf{2.71} & 2.66 & 1.57 & & 0.0215 & 0.871 & 0.060\\
+\midrule
+Pure diffusion & 64 days & 2.45 & 3.44 & \textbf{1.95} & 2.56 & & 0.0209 & 0.871 & 0.060\\
+Pure diffusion & 15 days & 2.73 & 3.82 & 2.30 & 2.56 & & 0.0204 & 0.897 & 0.082\\
+\midrule
+Black-Scholes at realized vol & 64 days & 3.77 & 7.56 & 2.50 & 1.59 & & 0.0206 & 0.867 & 0.056\\
+Black-Scholes at realized vol & 15 days & 4.19 & 7.81 & 3.36 & \textbf{1.46} & & \textbf{0.0199} & 0.880 & 0.056\\
+\midrule
+\multicolumn{2}{@{}l}{Kian's RNADE (his slice, table above)} & 1.97 & 2.33 & 1.97 & 1.57 & & & &\\
+\bottomrule
+\end{tabular}}
+\caption{SPY test year, harness slice. The 15-day export has slightly fewer quotes (22{,}311 vs 23{,}188) because
+moneyness is measured in context realized vol, so the $|k|\le2.5$ window shifts a little.}
+\end{table}
+
+\begin{itemize}
+\item \textbf{A 15-day context makes the harness RNADE the best model in the harness on SPY}: 3.01 $\to$ 2.46,
+  better in every bucket, and its signed error stays between $-0.6$ and $+0.1$ at every strike, so it keeps the
+  right skew shape. Its bands also get closer to the 90\% target (0.82 $\to$ 0.87).
+\item That closes about half of the gap to Kian's 1.97 (0.55 of 1.04 vol points). The rest is his other choices
+  (percent changes, 30-day window, full-batch training, smaller model) plus the slightly different slice.
+\item A shorter context is \emph{not} better in general: pure diffusion gets worse (2.45 $\to$ 2.73, more skew
+  bias) and so does Black-Scholes (3.77 $\to$ 4.19, matching Kian's 4.32 with 20-day vol). The gain is specific to
+  RNADE, whose sequential conditioning seems to use recent days well but gets diluted by a long prefix.
+\item Caveat: one seed per setting; the RNADE gain (0.55) is large compared with the seed-to-seed spread we see
+  elsewhere, but it has not been repeated.
 \end{itemize}
 
 \begin{figure}[H]
@@ -726,13 +770,15 @@ One GPU job at a time: two JAX processes on one GPU both try to grab most of its
   triggers too soon and its pricing varies a lot between runs (the same data limitation as in point 2).
 \item On SPY, the RNADE family gets the market's skew right where the other models' smiles are too flat, and
   Kian's RNADE, priced risk-neutrally, is the most accurate SPY model we have (1.97 vol pts vs 4.32 for
-  Black-Scholes at realized vol).
+  Black-Scholes at realized vol). With a 15-day context the harness RNADE reaches 2.46, so context length
+  explains about half of that lead.
 \item All return-trained models underprice crash protection relative to the market (volatility risk premium).
 \end{enumerate}
 
 \paragraph{Left to do (in order).}
 \begin{enumerate}
-\item Optional: harness RNADE with a 15-day context, to test why Kian's RNADE beats it.
+\item Done: harness RNADE with a 15-day context (Section~\ref{sec:spy} ablation; explains about half of the gap to Kian's).
+\item Optional: repeat the 15-day RNADE with 2 more seeds before quoting it in the paper.
 \item Optional: a better stopping rule for the diffusion head on real data (select on held-out calibration).
 \item Rajan's GAN into the harness (A4 is a placeholder until then); decide what to do with the path flow (fewer steps or drop).
 \item Write the paper (ICML style, 4 to 6 pages): Sections 4 to 7 here are the method and results; Track B and the

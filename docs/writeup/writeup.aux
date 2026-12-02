@@ -1,58 +1,89 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Overview}{3}{section.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}The pipeline in one picture}{3}{section.2}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Every model takes the same input (a context window) and produces the same output (sample paths). All pricing and scoring happens in one shared harness, so models in PyTorch and JAX are compared identically.}}{3}{figure.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{The interface (framework agnostic).}{3}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}The pipeline in one picture}{4}{section.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Every model takes the same input (a context window) and produces the same output (sample paths). All pricing and scoring happens in one shared harness, so models in PyTorch and JAX are compared identically.}}{4}{figure.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The interface (framework agnostic).}{4}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Options in five minutes (what the metrics mean)}{4}{section.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Data}{4}{section.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Synthetic world: GARCH(1,1) with Student-$t$ shocks (exact truth)}{4}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Real returns: six megacap tech stocks}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Data}{5}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Synthetic world: GARCH(1,1) with Student-$t$ shocks (exact truth)}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Real returns: six megacap tech stocks}{5}{subsection.4.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Real option prices: Massive (Options Starter, \$29/month)}{5}{subsection.4.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}How models are scored}{5}{section.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces One metric set per question. Synthetic answers ``is the model right'', real backtest answers ``are its forecasts calibrated'', market answers ``does it price like the market''.}}{5}{table.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}The models}{6}{section.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces All Track A models. Everything conditions on the same 64-day context and writes the same \texttt  {samples.npy}. ``AR'' = autoregressive: generate day 1, feed it back, generate day 2, and so on.}}{6}{table.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Baselines (A0)}{6}{subsection.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}A1: AR transformer + diffusion head (the thesis model)}{6}{subsection.6.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}A2: AR transformer + token head (Kronos-style baseline)}{6}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's model relates)}{7}{subsection.6.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}A4 / A5: GANs}{7}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}A6: Pure diffusion (no autoregression)}{7}{subsection.6.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}A7: Path normalizing flow}{7}{subsection.6.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Track B (built, not in this round)}{7}{subsection.6.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {7}Results on synthetic data (exact truth)}{8}{section.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}The thesis: AR + diffusion vs AR + tokens}{8}{subsection.7.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Mean $|$IV error$|$ by strike, 3 seeds each (lines = mean, bands = min to max over seeds), and the summary (bars = mean, whiskers = worst and best seed). 128 contexts, 16{,}384 paths each (\texttt  {full2}).}}{8}{figure.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces IV errors in vol points, mean [min, max] over seeds. Lower is better.}}{8}{table.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What this says.}{8}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}All models}{9}{subsection.7.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \texttt  {full2}, synthetic. IV errors in vol points; Asian and barrier are relative price errors. $^\ast $Flattered: BSM and bootstrap have no paths past 40\% of wing strikes (thin tails), and those cells drop out.}}{9}{table.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Top: implied-vol smiles in the calmest and most stressed context. In the most stressed context (91\% vol) every learned model sits below the truth (AR + diffusion closest), and pure diffusion hits the 500\% cap on calls. Bottom: error by strike for every model.}}{9}{figure.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Failure modes worth one sentence each.}{9}{section*.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Top: terminal-return densities (log scale, tails are where option prices differ). Bottom: AR + diffusion paths vs the true 5 to 95\% band in calm, median and stressed contexts.}}{10}{figure.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {8}Results on real data (megacap tech)}{10}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}First lesson: everything overfits, so keep the best checkpoint}{10}{subsection.8.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Backtest: are the forecasts calibrated?}{11}{subsection.8.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 978 real contexts (Jul 2023 onward), best checkpoints. Targets in parentheses. Path flow produces a few extreme samples that make CRPS/QLIKE undefined.}}{11}{table.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Real backtest: accuracy, calibration, and the $t$-statistic of (model expected payoff $-$ realized payoff) by strike ($|t|<2$ is consistent with no bias).}}{11}{figure.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Against market prices (Massive)}{12}{subsection.8.3}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Mean $|$IV error$|$ vs traded prices, vol points. 16{,}457 quotes, 546 contexts. Put wing = $k\in [-2.5,-1.5]$, ATM = $[-0.5,0.5]$, call wing = $[1.5,2.5]$ (std units of the context's realized vol).}}{12}{table.6}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Left: $|$IV error$|$ vs market by moneyness. Right: signed error (model $-$ market). Negative on the left = the model's puts are too cheap: market puts carry a crash premium a model trained on returns cannot learn.}}{12}{figure.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{What this says.}{12}{section*.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9}Kian's RNADE on SPY (one year of real calls)}{13}{section.9}\protected@file@percent }
-\newlabel{sec:kian}{{9}{13}{Kian's RNADE on SPY (one year of real calls)}{section.9}{}}
-\@writefile{toc}{\contentsline {paragraph}{Pipeline.}{13}{section*.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces $R^2$ on prices across strikes is dominated by how far in or out of the money each option is, so it is near 1 for any reasonable pricer and cannot rank models.}}{13}{table.7}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Left: average implied vol of SPY calls, market vs Kian's model. The model is 4 to 5 vol points too high near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}}{13}{figure.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Results, and what they do and don't show.}{13}{figure.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fixed notebook}{13}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Running things (cheat sheet)}{14}{section.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11}What we can claim, and what is left}{14}{section.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Claims supported by the data.}{14}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Left to do (in order).}{14}{section*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A}Training curves}{16}{appendix.A}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Left: synthetic (\texttt  {full1}), losses go flat early for the AR models; the path flows overfit. Right: real data, best-checkpoint runs (training up to 3{,}000 steps, validation every 25).}}{16}{figure.8}\protected@file@percent }
-\gdef \@abspage@last{16}
+\@writefile{toc}{\contentsline {section}{\numberline {5}How models are scored}{6}{section.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces One metric set per question. Synthetic answers ``is the model right'', real backtest answers ``are its forecasts calibrated'', market answers ``does it price like the market''.}}{6}{table.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}The models}{7}{section.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces All Track A models. Everything conditions on the same 64-day context and writes the same \texttt  {samples.npy}. ``AR'' = autoregressive: generate day 1, feed it back, generate day 2, and so on.}}{7}{table.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Baselines (A0)}{7}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}A1: AR transformer + diffusion head (the thesis model)}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}A2: AR transformer + token head (Kronos-style baseline)}{7}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's model relates)}{8}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}A4 / A5: GANs}{8}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}A6: Pure diffusion (no autoregression)}{8}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}A7: Path normalizing flow}{8}{subsection.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}Track B (built, not in this round)}{8}{subsection.6.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Results on synthetic data (exact truth)}{9}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}The thesis: AR + diffusion vs AR + tokens}{9}{subsection.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Mean $|$IV error$|$ by strike over 6 training runs per model (lines = mean, bands = min to max), and the summary (bars = mean, whiskers = $\pm 1$ sd). 200k training windows, 128 contexts, 16{,}384 paths each. The 6 runs are rounds \texttt  {full2} and \texttt  {full3}: same seeds, but a change to how validation batches are drawn shifted the training random stream, so the two rounds are independent runs.}}{9}{figure.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces IV errors in vol points, mean $\pm $ sd over runs (Welch $t$ in the last row). Asian and barrier errors are from the \texttt  {full2} seeds. Lower is better.}}{9}{table.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What this says.}{9}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Data size decides which head wins}{10}{subsection.7.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Both AR models trained on 20k, 50k and 200k windows. The smaller sets are the first 20k and 50k windows of the 200k set, so all three share the same 128 evaluation contexts and true prices.}}{10}{figure.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces IV error, mean $\pm $ sd (3 runs at 20k and 50k, 6 at 200k).}}{10}{table.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}All models}{11}{subsection.7.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \texttt  {full2}, synthetic. IV errors in vol points; Asian and barrier are relative price errors. $^\ast $Flattered: BSM and bootstrap have no paths past 40\% of wing strikes (thin tails), and those cells drop out.}}{11}{table.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Top: implied-vol smiles in the calmest and most stressed context. In the most stressed context (91\% vol) every learned model sits below the truth (AR + diffusion closest), and pure diffusion hits the 500\% cap on calls. Bottom: error by strike for every model.}}{11}{figure.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Failure modes worth one sentence each.}{11}{section*.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Top: terminal-return densities (log scale, tails are where option prices differ). Bottom: AR + diffusion paths vs the true 5 to 95\% band in calm, median and stressed contexts.}}{12}{figure.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Results on real data (megacap tech)}{12}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}First lesson: everything overfits, so keep the best checkpoint}{12}{subsection.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Backtest: are the forecasts calibrated?}{13}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 978 real contexts (Jul 2023 onward), best checkpoints. Targets in parentheses. Path flow produces a few extreme samples that make CRPS/QLIKE undefined.}}{13}{table.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Real backtest: accuracy, calibration, and the $t$-statistic of (model expected payoff $-$ realized payoff) by strike ($|t|<2$ is consistent with no bias).}}{13}{figure.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Against market prices (Massive)}{14}{subsection.8.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Mean $|$IV error$|$ vs traded prices, vol points. 16{,}457 quotes, 546 contexts. Put wing = $k\in [-2.5,-1.5]$, ATM = $[-0.5,0.5]$, call wing = $[1.5,2.5]$ (std units of the context's realized vol).}}{14}{table.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Left: $|$IV error$|$ vs market by moneyness. Right: signed error (model $-$ market). Negative on the left = the model's puts are too cheap: market puts carry a crash premium a model trained on returns cannot learn.}}{14}{figure.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What this says.}{14}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Regularization, and why AR + diffusion is unstable here}{15}{subsection.8.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Real megacap data. The later the diffusion head stops, the better it prices; the token head is stable.}}{15}{table.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}SPY: our models on Kian's split}{15}{section.9}\protected@file@percent }
+\newlabel{sec:spy}{{9}{15}{SPY: our models on Kian's split}{section.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces SPY, 233 test days (Nov 2025 to Oct 2026). Market error in vol points (put wing $k\in [-2.5,-1.5]$, ATM $[-0.5,0.5]$, call wing $[1.5,2.5]$); backtest on the 20-day return (targets: coverage 0.90, below-5\% 0.05).}}{15}{table.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces SPY against the market by moneyness (GANs and path flow left out; see the table). Right: RNADE's error is flat around zero at every strike; the other models are too cheap on puts and too expensive on calls, i.e.\ their smiles are flatter than SPY's skew.}}{16}{figure.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What this says.}{16}{section*.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces One SPY day (2026-10-29, expiry 2026-11-20): market smile (dots) and every model's smile.}}{16}{figure.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Kian's RNADE on the same days}{17}{subsection.9.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Same SPY test year. The two slices are close but not identical (Kian: every expiry 16 to 20 trading days out, moneyness in 20-day realized vol; harness: the one expiry closest to 20 days, moneyness in 64-day realized vol), so compare within each block first and across blocks with that in mind.}}{17}{table.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Ablation: the harness with a 15-day context}{17}{subsection.9.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces SPY test year, harness slice. The 15-day export has slightly fewer quotes (22{,}311 vs 23{,}188) because moneyness is measured in context realized vol, so the $|k|\le 2.5$ window shifts a little.}}{18}{table.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Kian's extended notebook on the full set (158{,}165 OTM quotes, 10 to 30 trading days). Left: error by moneyness for the risk-neutral and real-world versions and Black-Scholes at realized vol. Right: the average smile; the model follows SPY's skew from $-3$ to $+2$ std and only misses the extremes (deep puts 29\% vs the market's 40\%, and the market's upturn in far calls).}}{18}{figure.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Kian's RNADE on SPY (one year of real calls)}{18}{section.10}\protected@file@percent }
+\newlabel{sec:kian}{{10}{18}{Kian's RNADE on SPY (one year of real calls)}{section.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Pipeline.}{18}{section*.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Because the rows span deep in-the-money to far out-of-the-money strikes, price $R^2$ comes out high for every pricer, simple baselines included. For the paper we therefore compare in implied vol by moneyness, where differences between models are easier to see.}}{19}{table.12}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Left: average implied vol of SPY calls, market vs Kian's model. The model is 4 to 5 vol points too high near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}}{19}{figure.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results, and how they line up with the harness.}{19}{figure.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Extended notebook}{19}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Mean absolute gap between price and discounted realized payoff by day, model vs market. The spikes are large SPY moves (March and October 2026), where both are far from what happened.}}{20}{figure.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Running things (cheat sheet)}{20}{section.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12}What we can claim, and what is left}{20}{section.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Claims supported by the data.}{20}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Left to do (in order).}{21}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Training curves}{22}{appendix.A}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Left: synthetic (\texttt  {full1}), losses go flat early for the AR models; the path flows overfit. Right: real data, best-checkpoint runs (training up to 3{,}000 steps, validation every 25).}}{22}{figure.13}\protected@file@percent }
+\gdef \@abspage@last{22}
