@@ -10,6 +10,7 @@
 #          gan | sde_gan | pure_diffusion | path_flow | path_flow_t     A4 A5 A6 A7 (JAX)
 # data_dir: a synthetic export (bench.trackA export) or a real one (bench.real export).
 # Optional env:  MARKET=bench_data/market/2026-10-27_megacap_tech   also price that market snapshot (bench.market compare)
+#                KIAN_EVAL=bench_data/kian_eval_ctx15   also score on Kian's option rows (bench.kian_eval)
 #                SEED=1   pass --seed 1 and keep this run apart: runs/<data>/<model>_s1, label <label>_s1, log <model>_s1.log
 #                N_PATHS=8192   QUICK=1 (tiny settings for a plumbing check)
 #
@@ -23,7 +24,8 @@ SFX=""; if [ -n "$SEED" ]; then SFX=_s$SEED; set -- "$@" --seed "$SEED"; fi
 OUT=runs/$NAME/$MODEL$SFX
 N=${N_PATHS:-8192}
 KIND=$(python -c "import json;print(json.load(open('$DATA/config.json')).get('kind','synthetic'))")
-ALSO=""; if [ -n "$MARKET" ]; then ALSO="--also_eval $MARKET"; fi
+EXTRA="$MARKET $KIAN_EVAL"; EXTRA=$(echo $EXTRA)   # extra eval folders to generate samples for (may be empty)
+ALSO=""; if [ -n "$EXTRA" ]; then ALSO="--also_eval $EXTRA"; fi
 Q=""
 if [ -n "$QUICK" ]; then N=256; fi
 
@@ -43,17 +45,17 @@ rm -f $OUT/samples.npy $OUT/meta.json
 case $MODEL in
   bsm|bootstrap|garch)
     python -m starters.a0_baselines --method $MODEL --data $DATA --out $OUT --n_paths $N "$@"
-    if [ -n "$MARKET" ]; then
-      python -m starters.a0_baselines --method $MODEL --data $MARKET --out $OUT/also_$(basename $MARKET) --n_paths $N "$@"
-    fi ;;
+    for X in $EXTRA; do
+      python -m starters.a0_baselines --method $MODEL --data $X --out $OUT/also_$(basename $X) --n_paths $N "$@"
+    done ;;
   ar_diffusion|ar_token)
     HEAD=diffusion; if [ $MODEL = ar_token ]; then HEAD=token; fi
     if [ -n "$QUICK" ]; then Q="--steps 200 --d 32 --n_layers 1 --batch 64 --log_every 100"; fi
     python -m ardiff.train --head $HEAD --data $DATA --out $OUT $Q "$@"
     python -m ardiff.export_samples --ckpt $OUT/ckpt.pkl --data $DATA --out $OUT --n_paths $N
-    if [ -n "$MARKET" ]; then
-      python -m ardiff.export_samples --ckpt $OUT/ckpt.pkl --data $MARKET --out $OUT/also_$(basename $MARKET) --n_paths $N
-    fi ;;
+    for X in $EXTRA; do
+      python -m ardiff.export_samples --ckpt $OUT/ckpt.pkl --data $X --out $OUT/also_$(basename $X) --n_paths $N
+    done ;;
   rnade)
     if [ -n "$QUICK" ]; then Q="--steps 200 --hidden 16 --log_every 100"; fi
     python -m starters.a3_rnade --data $DATA --out $OUT --n_paths $N $ALSO $Q "$@" ;;
@@ -88,6 +90,9 @@ else
 fi
 if [ -n "$MARKET" ]; then
   python -m bench.market compare --market $MARKET --samples $OUT/also_$(basename $MARKET)/samples.npy --out results/$NAME/market
+fi
+if [ -n "$KIAN_EVAL" ]; then
+  python -m bench.kian_eval score --eval $KIAN_EVAL --samples $OUT/also_$(basename $KIAN_EVAL)/samples.npy --out results/$NAME/kian
 fi
 python -m bench.plots paths --data $DATA --samples $OUT/samples.npy --out figs/$NAME
 echo "done: $MODEL on $NAME"

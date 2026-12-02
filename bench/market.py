@@ -101,6 +101,7 @@ def compare(args):
     label = args.label or (json.load(open(mp)).get("label") if os.path.exists(mp) else None) or os.path.basename(os.path.dirname(args.samples))
     out = dict(label=label, tickers={})
     allerr, allerr_P, allerr_bsm = [], [], []
+    usd_mkt, usd_mod = [], []  # Kian's metric: dollar call prices (puts turned into calls by put-call parity)
     bins = {}  # log moneyness in context-vol std units, rounded to 0.5 -> [(|err| Q, |err| P, |err| BSM, signed err Q)]
     for i, q in enumerate(quotes):
         H = smp.shape[2]
@@ -129,7 +130,13 @@ def compare(args):
             k = K / F
             return np.where(put[:, None], np.maximum(k[:, None] - S[None], 0), np.maximum(S[None] - k[:, None], 0)).mean(1)
         iv_mkt = implied_vol(mkt, x, T)
-        iv_Q = implied_vol(model_price(Gq), x, T)
+        pQ = model_price(Gq)
+        iv_Q = implied_vol(pQ, x, T)
+        # same quotes as dollar call prices, like Kian's notebook (C = P + (F - K) e^{-rT}; holds for the model too,
+        # since the risk-neutral paths have mean F)
+        disc = F * math.exp(-r * T)
+        to_call = lambda pr: np.where(put, pr + 1 - K / F, pr) * disc
+        usd_mkt += list(to_call(mkt)); usd_mod += list(to_call(pQ))
         iv_P = implied_vol(model_price(G * math.exp(r * T)), x, T)  # real-world paths, discounted at r
         e, eP, eb = np.abs(iv_Q - iv_mkt) * 100, np.abs(iv_P - iv_mkt) * 100, np.abs(sig - iv_mkt) * 100
         allerr += list(e[np.isfinite(e)]); allerr_P += list(eP[np.isfinite(eP)]); allerr_bsm += list(eb[np.isfinite(eb)])
@@ -146,6 +153,10 @@ def compare(args):
     out["mean_abs_iv_err_Q"] = float(np.mean(allerr)) if allerr else None
     out["mean_abs_iv_err_P"] = float(np.mean(allerr_P)) if allerr_P else None
     out["mean_abs_iv_err_bsm_ctxvol"] = float(np.mean(allerr_bsm)) if allerr_bsm else None
+    if usd_mkt:
+        y, f = np.array(usd_mkt), np.array(usd_mod)
+        out["kian_price_r2_usd"] = float(1 - np.sum((y - f) ** 2) / np.sum((y - y.mean()) ** 2))
+        out["kian_price_mae_usd"] = float(np.mean(np.abs(y - f)))
     out["n_quotes"] = len(allerr)
     out["n_contexts"] = len(out["tickers"])
     out["by_k"] = {f"{k:+.1f}": dict(n=len(v), abs_err_Q=float(np.nanmean([t[0] for t in v])),

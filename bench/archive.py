@@ -24,7 +24,7 @@ archive/<tag>/
     loss/<model>.json             train/val curves parsed from the log
     runs/<model>/*.json           meta.json (label, params, train/gen seconds), train_log.json
     runs/<model>/samples.npy      only with KEEP_SAMPLES=1 (tens of MB per model)
-    results/{trackA,backtest,market}/*.json
+    results/{trackA,backtest,market,kian}/*.json
     figs/                         paths_<label>.png per model, loss_<model>.png, loss_all.png, tables, comparison figures
 """
 import os as _os
@@ -213,7 +213,7 @@ def _collect_one(a, info, data):
 
     # scores
     res = {}
-    for kindir in ("trackA", "backtest", "market"):
+    for kindir in ("trackA", "backtest", "market", "kian"):
         fs = _fresh(glob.glob(os.path.join(ROOT, "results", name, kindir, "*.json")), t0)
         res[kindir] = [_copy(p, os.path.join(dest, "results", kindir)) for p in fs]
 
@@ -251,6 +251,10 @@ def _collect_one(a, info, data):
             _run_py(["bench.plots", "backtest", "--results"] + res["backtest"] + ["--out", figs])
         if res["market"]:
             _run_py(["bench.plots", "market", "--results"] + res["market"] + ["--out", figs])
+        kev = os.environ.get("KIAN_EVAL")
+        if res["kian"] and kev:
+            _run_py(["bench.kian_eval", "table", "--eval", kev, "--results"] + [os.path.join(dest, "results", "kian", "*.json")],
+                    os.path.join(figs, "kian_eval_table.md"))
     elif res["trackA"]:
         table_md = os.path.join(figs, "trackA_table.md")
         _run_py(["bench.trackA", "table"] + res["trackA"], table_md)
