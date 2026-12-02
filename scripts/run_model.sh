@@ -6,6 +6,7 @@
 # models:  bsm | bootstrap | garch                      classical baselines (seconds, CPU)
 #          ar_diffusion | ar_token                      A1 / A2 (ours + token baseline, JAX)
 #          rnade                                        A3 (PyTorch, team's RNADE)
+#          kian_rnade                                   A3k (Kian's exact RNADE: H16 K3, % changes, full batch)
 #          gan | sde_gan | pure_diffusion | path_flow | path_flow_t     A4 A5 A6 A7 (JAX)
 # data_dir: a synthetic export (bench.trackA export) or a real one (bench.real export).
 # Optional env:  MARKET=bench_data/market/2026-10-27_megacap_tech   also price that market snapshot (bench.market compare)
@@ -56,6 +57,9 @@ case $MODEL in
   rnade)
     if [ -n "$QUICK" ]; then Q="--steps 200 --hidden 16 --log_every 100"; fi
     python -m starters.a3_rnade --data $DATA --out $OUT --n_paths $N $ALSO $Q "$@" ;;
+  kian_rnade)
+    if [ -n "$QUICK" ]; then Q="--max_epochs 50"; fi
+    python -m starters.a3k_kian_rnade --data $DATA --out $OUT --n_paths $N $ALSO $Q "$@" ;;
   gan)
     if [ -n "$QUICK" ]; then Q="--steps 100 --width 64 --batch 64 --log_every 50"; fi
     python -m starters.a4_gan --data $DATA --out $OUT --n_paths $N $ALSO $Q "$@" ;;
