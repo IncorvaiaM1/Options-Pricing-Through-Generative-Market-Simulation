@@ -1,0 +1,8 @@
+{
+ "label": "a7_path_flow_t",
+ "n_params": 932672,
+ "train_seconds": 13.794766902923584,
+ "gen_seconds": 5.843897581100464,
+ "val_nll_per_day_normalized": 1.182992935180664,
+ "kept_step": 175
+}
