@@ -1,0 +1,76 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.6in,top=0.5in,bottom=0.5in]{geometry}
+\usepackage{graphicx,booktabs,xcolor,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.1em}
+\definecolor{kian}{HTML}{257de0}
+\definecolor{ink2}{HTML}{666666}
+\begin{document}
+
+{\Large\bfseries Same data, same scoring: Kian's RNADE vs every model on SPY}\\[2pt]
+{\small\color{ink2} ECE 6257 options project \;|\; run \texttt{full5}, Dec 2, 2026 \;|\; Michael, Kian, Rajan, Yosep}
+
+\vspace{6pt}
+\textbf{Setup.} Kian's RNADE was added to our benchmark unchanged ($H=16$, $K=3$, daily \% changes, 15-day context,
+30-day windows, full-batch training, early stopping on validation loss) and run next to every other model on \emph{identical}
+inputs: SPY daily history with one train / validation / test split (test year Nov 2025 to Oct 2026), the same 15-day
+contexts and the same Massive option quotes. Every model was then scored two ways:
+\textbf{(1) dollar price, all strikes}: every traded SPY call and put 10 to 20 trading days out, no strike filter
+(150{,}053 options), priced risk-neutrally ($r=4\%$, $q=1.2\%$), scored with price $R^2$ and dollar MAE;
+\textbf{(2) implied vol}: implied-vol error vs the market on 22k out-of-the-money quotes, by strike. Kian's RNADE
+and our RNADE ran 3 seeds each (ranges below).
+
+\vspace{4pt}
+\centering
+\includegraphics[width=\linewidth]{onepager_figs.pdf}\\[-2pt]
+{\footnotesize\color{ink2}\raggedright (a) Dollar price error over all 150k options (bars: mean of seeds; ticks: seed range).
+(b) Implied-vol error by strike, puts left, calls right. (c) One test day: market smile (dots) vs model smiles.\par}
+
+\vspace{6pt}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{dollar price, all strikes}} & & \multicolumn{2}{c}{\textbf{implied vol}} & \textbf{backtest}\\
+\cmidrule{2-3}\cmidrule{5-6}
+\textbf{model} & \textbf{price $R^2$} & \textbf{MAE (\$)} & & \textbf{$|$IV err$|$ (vol pts)} & \textbf{IV $R^2$} & \textbf{90\% band hit rate}\\
+\midrule
+\textcolor{kian}{\textbf{Kian's RNADE}} (in our benchmark, 3 seeds) & \textbf{0.998} & \textbf{0.90--0.94} & & \textbf{1.89--2.01} & \textbf{0.66--0.71} & 0.90--0.91\\
+\quad same model, original notebook run & 0.998 & 0.89 & & & & \\
+Our RNADE (3 seeds) & 0.998 & 1.09--1.13 & & 2.46--2.59 & 0.42--0.52 & 0.87--0.89\\
+Pure diffusion & 0.998 & 1.11 & & 2.73 & 0.43 & 0.90\\
+AR + diffusion & 0.996 & 1.17 & & 2.81 & $-0.30$ & 0.90\\
+GARCH & 0.997 & 1.25 & & 3.39 & 0.13 & 0.92\\
+AR + tokens & 0.997 & 1.34 & & 3.59 & 0.15 & 0.96\\
+Black-Scholes at realized vol & 0.996 & 1.47 & & 4.19 & $-0.37$ & 0.88\\
+Bootstrap & 0.996 & 1.51 & & 4.41 & $-0.51$ & 0.72\\
+GANs (conditional, neural SDE) & 0.987 & 2.75--2.80 & & 11.2--12.3 & $<0$ & 0.20\\
+Intrinsic value only (no model) & 0.986 & 2.83 & & & & \\
+\bottomrule
+\end{tabular}}\\[1pt]
+{\footnotesize\color{ink2}\raggedright Path flow omitted (numerically broken on this data). Backtest: share of
+realized 20-day SPY returns inside each model's 90\% band (target 0.90).\par}
+
+\vspace{6pt}
+\raggedright
+\textbf{Takeaways}
+\begin{itemize}
+\item \textbf{Kian's RNADE holds up with everything else fixed.} Inside our benchmark it reproduces the original notebook run
+  (\$0.90 to \$0.94 vs \$0.89) and is the best model on every pricing metric, with tight agreement across seeds.
+\item \textbf{It gets SPY's skew.} Its error is flat across strikes (panel b) and its smile tracks the market's
+  (panel c); Black-Scholes is flat and badly underprices puts, our RNADE and the other models are too flat or too low.
+\item \textbf{The gap to our RNADE is the training recipe, not the data.} Same inputs, but Kian's RNADE is 5$\times$
+  smaller and keeps the best-validation weights; ours trains a fixed number of steps and overfits. Next test: give ours
+  best-checkpoint selection.
+\item \textbf{Price $R^2$ does not separate models} (0.996 to 0.998 for everything reasonable, 0.986 with no model).
+  Dollar MAE and implied-vol error are the metrics to report.
+\end{itemize}
+
+\vfill
+{\footnotesize\color{ink2} Reproduce: \texttt{bash scripts/round4\_same\_data.sh}; tables in
+\texttt{archive/full5/spy\_ctx15/} (\texttt{kian\_eval\_table.md}, \texttt{r2\_table.md}); figures:
+\texttt{python docs/onepager/make\_figs.py}. Full details: \texttt{docs/writeup/writeup.pdf}, Section 9.3.}
+\end{document}

@@ -59,7 +59,7 @@ notebook; nothing is typed in by hand.
   (6.4) and RNADE (6.8) beat Black-Scholes at realized vol (7.7). AR + diffusion does \emph{not}, and it is
   unstable from run to run (10.8 to 24.6): early stopping on validation loss halts the diffusion head before it has
   learned the shape of the distribution, and the later it stops, the better it prices.
-\item \textbf{SPY, on Kian's split (1{,}928 training windows, 23k real quotes over 233 days).} Pure diffusion (2.45
+\item \textbf{SPY, 2016 to 2026, test year Nov 2025 to Oct 2026 (1{,}928 training windows, 23k real quotes over 233 days).} Pure diffusion (2.45
   vol pts), RNADE (3.01), GARCH (3.40) and AR + tokens (3.61) beat Black-Scholes at realized vol (3.78); AR +
   diffusion is level with it (3.91). RNADE is the only model with essentially no bias at any strike: it reproduces
   SPY's skew, where the others' smiles are too flat.
@@ -68,8 +68,12 @@ notebook; nothing is typed in by hand.
   over 240 days. On the slice that matches our harness it is the \textbf{most accurate model we have on SPY}
   (1.97 vol pts vs 2.45 for the best harness model and 4.32 for Black-Scholes at realized vol), and its smile
   follows SPY's skew. Pricing risk-neutrally instead of with real-world drift cut its near-the-money error from 3.3
-  to 2.0. Giving the harness RNADE the same 15-day context cuts its error from 3.01 to 2.46 (best in the
-  harness), which explains about half of the gap; a shorter context does not help the other models.
+  to 2.0. Giving the harness RNADE the same 15-day context cuts its error from 3.01 to about 2.5, which explains
+  about half of the gap; a shorter context does not help the other models.
+\item \textbf{Every model on the same data, scored on dollar price and implied vol.} With Kian's RNADE added to the
+  harness, every model run on identical inputs and scored on dollar-price $R^2$ and MAE over all strikes (150k SPY options), Kian's RNADE
+  is the best on every metric (\$0.90 to \$0.94 vs \$1.09 to \$1.13 for the next best, our RNADE and pure diffusion;
+  Black-Scholes \$1.47), reproducing the original notebook run. The remaining gap is the training recipe, not the data.
 \end{itemize}
 
 %=====================================================================================================
@@ -244,7 +248,7 @@ bin. Because the bins are equal-mass, the outermost bins are very wide: a whole 
 one value. That is the mechanism the thesis is about. Same backbone means any pricing difference comes from the
 output parameterization alone.
 
-\subsection{A3: RNADE (and how Kian's model relates)}
+\subsection{A3: RNADE (and how Kian's RNADE relates)}
 The 84-day window (64 context + 20 future) is one vector $x_{1:84}$, modeled as
 $p(x)=\prod_i p(x_i\mid x_{<i})$ with each conditional a $K$-component Gaussian mixture whose parameters come from a
 shared hidden layer $h_i=\sigma(W_{:,<i}x_{<i}+c)$. To generate a future, clamp the first 64 entries to the context
@@ -518,7 +522,7 @@ held-out calibration, or a longer patience) is the obvious next fix; for the pap
 on small real datasets the diffusion head is the harder one to train.
 
 %=====================================================================================================
-\section{SPY: our models on Kian's split}\label{sec:spy}
+\section{SPY: every model on one year of index options}\label{sec:spy}
 
 To compare directly with Kian's notebook we ran every harness model on SPY with his setup: 10 years of SPY (from
 2016-11-28), train to 2024-11-25, validate to 2025-11-25, test on the last year, one context every trading day.
@@ -649,13 +653,13 @@ moneyness is measured in context realized vol, so the $|k|\le2.5$ window shifts 
 \item \textbf{A 15-day context makes the harness RNADE the best model in the harness on SPY}: 3.01 $\to$ 2.46,
   better in every bucket, and its signed error stays between $-0.6$ and $+0.1$ at every strike, so it keeps the
   right skew shape. Its bands also get closer to the 90\% target (0.82 $\to$ 0.87).
-\item That closes about half of the gap to Kian's 1.97 (0.55 of 1.04 vol points). The rest is his other choices
+\item That closes about half of the gap to Kian's RNADE (1.97) (0.55 of 1.04 vol points). The rest is his other choices
   (percent changes, 30-day window, full-batch training, smaller model) plus the slightly different slice.
 \item A shorter context is \emph{not} better in general: pure diffusion gets worse (2.45 $\to$ 2.73, more skew
-  bias) and so does Black-Scholes (3.77 $\to$ 4.19, matching Kian's 4.32 with 20-day vol). The gain is specific to
+  bias) and so does Black-Scholes (3.77 $\to$ 4.19, matching the 4.32 of Black-Scholes at 20-day vol). The gain is specific to
   RNADE, whose sequential conditioning seems to use recent days well but gets diluted by a long prefix.
-\item Caveat: one seed per setting; the RNADE gain (0.55) is large compared with the seed-to-seed spread we see
-  elsewhere, but it has not been repeated.
+\item Seeds: rerun with two more seeds in \texttt{full5} (next subsection), the 15-day harness RNADE scores 2.46,
+  2.58 and 2.59 (mean 2.54), so the gain over the 64-day version (3.01) holds at about 0.5 vol points.
 \end{itemize}
 
 \begin{figure}[H]
@@ -666,6 +670,66 @@ moneyness for the risk-neutral and real-world versions and Black-Scholes at real
 the model follows SPY's skew from $-3$ to $+2$ std and only misses the extremes (deep puts 29\% vs the market's 40\%,
 and the market's upturn in far calls).}
 \end{figure}
+
+\subsection{Every model on the same data, scored on dollar price and implied vol}\label{sec:same}
+The comparisons above still put Kian's RNADE and the harness models on slightly different option sets. To remove
+that, we added Kian's RNADE to the harness (\texttt{starters/a3k\_kian\_rnade.py}: same model, $H=16$, $K=3$, daily \%
+changes, 15 + 30-day windows, full-batch Adam, early stopping on validation loss) and reran \emph{every} model on identical inputs:
+the 15-day SPY export, the same 233 test days, the same Massive quotes. Every model is also scored on dollar
+prices over all strikes (\texttt{bench/kian\_eval.py}): every traded SPY call and put on each test day, no strike
+filter, restricted to the 10 to 20 trading days our models forecast (150{,}053 options), priced risk-neutrally
+($r=4\%$, $q=1.2\%$, paths rescaled to the forward), with price $R^2$ and mean absolute error in dollars. Kian's
+RNADE and our RNADE have three seeds each. Run \texttt{full5}.
+
+\begin{table}[H]
+\centering\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lcccc c cccc@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{dollar price, all strikes (150k options)}} & & \multicolumn{4}{c}{\textbf{harness: $|$IV err$|$ vs market, vol pts}}\\
+\cmidrule{2-5}\cmidrule{7-10}
+\textbf{model} & \textbf{$R^2$} & \textbf{MAE \$} & \textbf{MAE \$ calls} & \textbf{MAE \$ puts} & & \textbf{all} & \textbf{put wing} & \textbf{ATM} & \textbf{call wing}\\
+\midrule
+\textbf{Kian's RNADE in the harness} (3 seeds) & \textbf{0.998} & \textbf{0.90--0.94} & \textbf{1.02--1.07} & \textbf{0.80--0.83} & & \textbf{1.89--2.01} & \textbf{2.12--2.23} & \textbf{1.94--2.08} & 1.33--1.90\\
+Kian's RNADE, original notebook run & 0.998 & 0.89 & 1.00 & 0.80 & & & & &\\
+\midrule
+RNADE, harness version (3 seeds) & 0.998 & 1.09--1.13 & 1.20--1.25 & 1.00--1.03 & & 2.46--2.59 & 2.70--2.75 & 2.66--2.85 & 1.43--1.78\\
+Pure diffusion & 0.998 & 1.11 & 1.22 & 1.03 & & 2.73 & 3.82 & 2.30 & 2.56\\
+AR + diffusion & 0.996 & 1.17 & 1.38 & 1.01 & & 2.81 & 3.11 & 2.62 & 2.94\\
+GARCH & 0.997 & 1.25 & 1.44 & 1.10 & & 3.39 & 4.07 & 2.54 & 4.67\\
+AR + tokens & 0.997 & 1.34 & 1.63 & 1.10 & & 3.59 & 2.65 & 3.54 & 4.88\\
+Black-Scholes at realized vol & 0.996 & 1.47 & 1.53 & 1.43 & & 4.19 & 7.81 & 3.36 & 1.46\\
+Bootstrap & 0.996 & 1.51 & 1.57 & 1.46 & & 4.41 & 8.32 & 3.44 & 1.72\\
+Neural SDE (GAN) & 0.987 & 2.75 & 2.94 & 2.60 & & 11.20 & 11.19 & 11.29 & 4.60\\
+Conditional GAN & 0.987 & 2.80 & 3.00 & 2.65 & & 12.28 & 11.30 & 12.28 & 4.52\\
+Intrinsic value only (no model) & 0.986 & 2.83 & 2.89 & 2.77 & & & & &\\
+Path flow ($t$) & $<0$ & 31.03 & 33.80 & 28.79 & & 37.35 & 36.24 & 38.28 & 35.28\\
+\bottomrule
+\end{tabular}}
+\caption{SPY, every model on the same data. Left: dollar price vs market over all strikes, risk-neutral
+prices. Right: the harness's implied-vol error on its 22k-quote slice. Ranges are over three seeds. Tables in
+\texttt{archive/full5/spy\_ctx15/} (\texttt{kian\_eval\_table.md}, \texttt{r2\_table.md}).}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Kian's RNADE holds up.} Inside the harness, on our data and quotes, it reproduces the original notebook run
+  (\$0.90 to \$0.94 vs \$0.89) and is the best model on both scorings: lowest dollar error and lowest implied-vol
+  error (1.9 to 2.0 vol pts, implied-vol $R^2$ 0.66 to 0.71 vs 0.42 to 0.52 for the next best). Its three seeds
+  agree closely.
+\item \textbf{With the data and context now identical, the gap to our RNADE is the recipe}: Kian's RNADE is 5 times
+  smaller (7.6k parameters), sees \% changes, trains on 45-day windows, full batch, and stops at the best
+  validation epoch (882 to 1{,}156). Our RNADE trains a fixed 20k minibatch steps without keeping the best
+  checkpoint, and its validation loss rises over the second half of training, so it ends up overfitted.
+  Best-checkpoint selection is the likely main ingredient; we have not separated the pieces.
+\item \textbf{The two scorings agree on the ranking}, with one exception: AR + diffusion is 3rd in dollars but
+  mid-table in implied vol. Dollar error is dominated by near-the-money and in-the-money options, implied-vol
+  error weighs the wings, where AR + diffusion's skew is too flat.
+\item \textbf{$R^2$ alone does not separate models}: everything sensible scores 0.996 to 0.998, and intrinsic value
+  with no model at all gets 0.986. Dollar MAE and implied-vol error are what show the differences.
+\item Risk-neutral pricing helps every model (for example \$1.9 vs \$0.9 for Kian's RNADE priced with real-world
+  drift). On the 20-day return backtest Kian's RNADE is well calibrated (90\% coverage 0.90 to 0.91), AR + diffusion
+  has the best CRPS, and the GANs and path flow fail as before.
+\end{itemize}
 
 %=====================================================================================================
 \section{Kian's RNADE on SPY (one year of real calls)}\label{sec:kian}
@@ -697,7 +761,7 @@ differences between models are easier to see.}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth]{kian_spy_calls.png}
-\caption{Left: average implied vol of SPY calls, market vs Kian's model. The model is 4 to 5 vol points too high
+\caption{Left: average implied vol of SPY calls, market vs Kian's RNADE. The model is 4 to 5 vol points too high
 near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}
 \end{figure}
 
@@ -708,7 +772,7 @@ out. The realized-payoff comparison covers one year of a single price path, so i
 market comparison.
 
 \paragraph{Extended notebook} (\texttt{kian/kian\_project/ECE\_6257\_Final\_Project\_fixed.ipynb}, outside the repo):
-Kian's model and split, plus (1) calls \emph{and} puts, (2) risk-neutral pricing (paths rescaled to the forward with
+Kian's RNADE and data split, plus (1) calls \emph{and} puts, (2) risk-neutral pricing (paths rescaled to the forward with
 $q=1.2\%$; the old price is kept for comparison), (3) implied-vol evaluation by moneyness and maturity on OTM, traded
 options against Black-Scholes at trailing realized vol, (4) one set of paths per date (minutes instead of 119k
 separate generations), (5) the API key read from \texttt{\textasciitilde/.massive/keys}. Run on the real data (Nov 30): 269{,}490 option-days (120k calls, 149k puts), 240 dates; 158{,}165 traded OTM
@@ -747,6 +811,12 @@ bash scripts/run_model.sh ar_token bench_data/real/megacap_tech \
 export RUN_TAG=full3
 python -m bench.archive start --tag $RUN_TAG --data bench_data/A128 --models "..."
 bash scripts/report.sh bench_data/A128   # tables + figures, this run only
+
+# every model on the same SPY data, incl. Kian's RNADE, dollar-price + IV scoring (full5)
+nohup bash scripts/round4_same_data.sh > logs/round4.out 2>&1 &
+python -m bench.kian_eval table --eval bench_data/kian_eval_ctx15 \
+       --results "results/spy_ctx15/kian/*.json"
+python -m bench.r2 archive/full5/spy_ctx15   # IV R^2 + dollar-price columns
 \end{verbatim}
 }
 One GPU job at a time: two JAX processes on one GPU both try to grab most of its memory and crash.
@@ -770,15 +840,20 @@ One GPU job at a time: two JAX processes on one GPU both try to grab most of its
   triggers too soon and its pricing varies a lot between runs (the same data limitation as in point 2).
 \item On SPY, the RNADE family gets the market's skew right where the other models' smiles are too flat, and
   Kian's RNADE, priced risk-neutrally, is the most accurate SPY model we have (1.97 vol pts vs 4.32 for
-  Black-Scholes at realized vol). With a 15-day context the harness RNADE reaches 2.46, so context length
-  explains about half of that lead.
+  Black-Scholes at realized vol). With a 15-day context the harness RNADE reaches about 2.5, so context length
+  explains about half of that lead. Run in the harness on identical data and scored on dollar prices over all strikes, Kian's
+  RNADE stays the best (\$0.90 to \$0.94 MAE over 150k options vs \$1.47 for Black-Scholes), so the result does not
+  depend on the original pipeline.
 \item All return-trained models underprice crash protection relative to the market (volatility risk premium).
 \end{enumerate}
 
 \paragraph{Left to do (in order).}
 \begin{enumerate}
 \item Done: harness RNADE with a 15-day context (Section~\ref{sec:spy} ablation; explains about half of the gap to Kian's).
-\item Optional: repeat the 15-day RNADE with 2 more seeds before quoting it in the paper.
+\item Done: 2 more seeds of the 15-day RNADE, and every model on the same data, scored on dollar price and implied vol
+  (Section~\ref{sec:same}, run \texttt{full5}).
+\item Optional: give the harness RNADE best-checkpoint selection, to test whether that is what separates it from
+  the training recipe of Kian's RNADE.
 \item Optional: a better stopping rule for the diffusion head on real data (select on held-out calibration).
 \item Rajan's GAN into the harness (A4 is a placeholder until then); decide what to do with the path flow (fewer steps or drop).
 \item Write the paper (ICML style, 4 to 6 pages): Sections 4 to 7 here are the method and results; Track B and the

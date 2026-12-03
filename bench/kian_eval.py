@@ -7,7 +7,8 @@ the same way his notebook does (OptPricer.price_chain):
   risk-neutral (Q):  G_q = G * e^{(r-q)T} / mean(G),  price = mean(payoff(S0 * G_q)) * e^{-rT}
   real-world  (P):   price = mean(payoff(S0 * G)) * e^{-rT}
 and reports his metrics: R^2 and mean absolute error in dollars of model price vs market price (all rows, calls,
-puts). Harness models forecast 20 trading days, so only rows with <= 20 trading days are used; Kian's own model, a
+puts), and the same against what each option actually paid at expiry ("Real Price" in his CSV: the realized payoff
+discounted at r), including how often the model is closer to the payoff than the market price was. Harness models forecast 20 trading days, so only rows with <= 20 trading days are used; Kian's own model, a
 Black-Scholes baseline and intrinsic value are scored on exactly those rows for reference.
 
   # once: contexts for Kian's dates, taken from a harness export (same history, same context length)
@@ -61,10 +62,16 @@ def metrics(y, f):
 
 def report(d, cols):
     out = {}
+    call = (d["Type"] == "call").to_numpy()
+    mk, pay = d["Market Price"].to_numpy(float), d["Real Price"].to_numpy(float)
     for name, col in cols.items():
-        y, f = d["Market Price"].to_numpy(float), d[col].to_numpy(float)
-        call = (d["Type"] == "call").to_numpy()
-        out[name] = dict(all=metrics(y, f), calls=metrics(y[call], f[call]), puts=metrics(y[~call], f[~call]))
+        f = d[col].to_numpy(float)
+        out[name] = dict(all=metrics(mk, f), calls=metrics(mk[call], f[call]), puts=metrics(mk[~call], f[~call]))
+        vp = dict(all=metrics(pay, f), calls=metrics(pay[call], f[call]), puts=metrics(pay[~call], f[~call]))
+        ok = np.isfinite(f) & np.isfinite(pay)
+        vp["closer_than_market"] = float(np.mean(np.abs(f - pay)[ok] < np.abs(mk - pay)[ok]))
+        vp["bias"] = float(np.mean((f - pay)[ok]))  # > 0: priced above what the options paid on average
+        out[name]["payoff"] = vp
     return out
 
 
@@ -109,7 +116,9 @@ def references(ev):
     p = K * np.exp(-R * T) * _ncdf(-d2) - S * np.exp(-Q * T) * _ncdf(-d1)
     d["bsm"] = np.where(call, c, p)
     d["intrinsic"] = np.where(call, np.maximum(S - K * np.exp(-R * T), 0), np.maximum(K * np.exp(-R * T) - S, 0))
-    return report(d, {"Kian's RNADE (his notebook), risk-neutral": "Model Q Price",
+    d["market"] = d["Market Price"]
+    return report(d, {"Market price itself": "market",
+                      "Kian's RNADE (his notebook), risk-neutral": "Model Q Price",
                       "Kian's RNADE (his notebook), real-world": "Model P Price",
                       "Black-Scholes at 20-day realized vol": "bsm", "Intrinsic value only (no model)": "intrinsic"})
 
@@ -124,12 +133,108 @@ def table(a):
         if a.real_world:
             rows.append((f"{r['label']}, real-world", r["P"]))
     rows.sort(key=lambda t: t[1]["all"]["mae"])
-    n = rows[0][1]["all"]["n"]
+    n = rows[-1][1]["all"]["n"]
     print(f"Kian's evaluation: {n:,} SPY options (<= 20 trading days), price vs market\n")
     print("| model | R^2 all | MAE $ all | R^2 calls | MAE $ calls | R^2 puts | MAE $ puts |\n|---|---|---|---|---|---|---|")
     for name, m in rows:
         print(f"| {name} | {m['all']['r2']:.4f} | {m['all']['mae']:.2f} | {m['calls']['r2']:.4f} | {m['calls']['mae']:.2f} | "
               f"{m['puts']['r2']:.4f} | {m['puts']['mae']:.2f} |")
+    pr = [(nm, m["payoff"]) for nm, m in rows if "payoff" in m]
+    if pr:
+        pr.sort(key=lambda t: t[1]["all"]["mae"])
+        print("\nSame options, price vs what each option actually paid at expiry (discounted at r)\n")
+        print("| model | R^2 | MAE $ | MAE $ calls | MAE $ puts | mean (price - payoff) $ | closer to payoff than market |\n|---|---|---|---|---|---|---|")
+        for nm, v in pr:
+            print(f"| {nm} | {v['all']['r2']:.4f} | {v['all']['mae']:.2f} | {v['calls']['mae']:.2f} | {v['puts']['mae']:.2f} | "
+                  f"{v['bias']:+.2f} | {v['closer_than_market']:.1%} |")
+
+
+PAPER_NAMES = [("a3k_kian_rnade", "Kian's RNADE"), ("a3_rnade", "Our RNADE"), ("a6_pure_diffusion", "Pure diffusion"),
+               ("ar_diffusion", "AR + diffusion"), ("baseline_garch", "GARCH"), ("ar_token256q_mean", "AR + tokens"),
+               ("baseline_bsm", "Black-Scholes at realized vol"), ("baseline_bootstrap", "Bootstrap"),
+               ("a5_sde_gan", "Neural SDE (GAN)"), ("a4_gan", "Conditional GAN")]
+
+
+def _rng(vals, fmt):
+    vals = [v for v in vals if v is not None and np.isfinite(v)]
+    if not vals:
+        return "--"
+    lo, hi = min(vals), max(vals)
+    a, b = fmt.format(lo), fmt.format(hi)
+    s = a if a == b else f"{a}--{b}"
+    return s.replace("-", "$-$", 1) if s.startswith("-") else s
+
+
+def latex(a):
+    """The paper table: model vs market, model vs realized payoff, market vs payoff, plus implied-vol error."""
+    from bench.r2 import score as iv_score
+    kres, ivres = {}, {}
+    for f in glob.glob(a.results):
+        r = json.load(open(f)); lab = r["label"]
+        base = lab[:-3] if lab[-3:-1] == "_s" else lab
+        kres.setdefault(base, []).append(r)
+    if a.market:
+        for f in glob.glob(a.market):
+            r = iv_score(f)
+            if r:
+                lab = r["label"]; base = lab[:-3] if lab[-3:-1] == "_s" else lab
+                ivres.setdefault(base, []).append(r)
+    ref = references(a.eval)
+    n = ref["Market price itself"]["all"]["n"]
+    nfmt = f"{n:,}".replace(",", "{,}")
+    L = []
+    L.append(r"\begin{table*}[t]")
+    L.append(r"\caption{Every model on the same SPY data (test year Nov 2025 to Oct 2026, identical 15-day contexts). "
+             rf"Dollar prices of {nfmt} traded SPY calls and puts (10 to 20 trading days to expiry, all strikes), priced "
+             r"risk-neutrally ($r=4\%$, $q=1.2\%$), compared with the market price and with what each option actually "
+             r"paid at expiry, discounted at $r$. Bias: mean (price $-$ payoff). Implied vol: mean absolute error and "
+             r"$R^2$ vs the market on out-of-the-money quotes. Ranges are over three seeds.}")
+    L.append(r"\label{tab:same-data}")
+    L.append(r"\vskip 0.1in")
+    L.append(r"\begin{center}\begin{small}")
+    L.append(r"\resizebox{\textwidth}{!}{%")
+    L.append(r"\begin{tabular}{@{}lcc c ccc c cc@{}}")
+    L.append(r"\toprule")
+    L.append(r"& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{3}{c}{\textbf{vs realized payoff}} & & "
+             r"\multicolumn{2}{c}{\textbf{Implied vol vs market}}\\")
+    L.append(r"\cmidrule{2-3}\cmidrule{5-7}\cmidrule{9-10}")
+    L.append(r"\textbf{Model} & \textbf{$R^2$} & \textbf{MAE (\$)} & & \textbf{$R^2$} & \textbf{MAE (\$)} & "
+             r"\textbf{Bias (\$)} & & \textbf{$|$err$|$ (vol pts)} & \textbf{$R^2$}\\")
+    L.append(r"\midrule")
+    m = ref["Market price itself"]["payoff"]
+    L.append(rf"Market price & -- & -- & & {m['all']['r2']:.3f} & {m['all']['mae']:.2f} & {_rng([m['bias']], '{:+.2f}')} & & -- & --\\")
+    L.append(r"\midrule")
+    for key, name in PAPER_NAMES:
+        if key not in kres:
+            continue
+        rs = kres[key]; ivs = ivres.get(key, [])
+        seeds = f" ({len(rs)} seeds)" if len(rs) > 1 else ""
+        cells = [_rng([r["Q"]["all"]["r2"] for r in rs], "{:.3f}"), _rng([r["Q"]["all"]["mae"] for r in rs], "{:.2f}"),
+                 _rng([r["Q"]["payoff"]["all"]["r2"] for r in rs], "{:.3f}"),
+                 _rng([r["Q"]["payoff"]["all"]["mae"] for r in rs], "{:.2f}"),
+                 _rng([r["Q"]["payoff"]["bias"] for r in rs], "{:+.2f}"),
+                 _rng([r["iv_mae"] for r in ivs], "{:.2f}"), _rng([r["iv_r2"] for r in ivs], "{:.2f}")]
+        L.append(f"{name}{seeds} & {cells[0]} & {cells[1]} & & {cells[2]} & {cells[3]} & {cells[4]} & & {cells[5]} & {cells[6]}\\\\")
+        if key == "a3k_kian_rnade":
+            k = ref["Kian's RNADE (his notebook), risk-neutral"]
+            L.append(rf"\quad same model, original notebook run & {k['all']['r2']:.3f} & {k['all']['mae']:.2f} & & "
+                     rf"{k['payoff']['all']['r2']:.3f} & {k['payoff']['all']['mae']:.2f} & {_rng([k['payoff']['bias']], '{:+.2f}')} & & -- & --\\")
+    i = ref["Intrinsic value only (no model)"]
+    L.append(rf"Intrinsic value only (no model) & {i['all']['r2']:.3f} & {i['all']['mae']:.2f} & & {i['payoff']['all']['r2']:.3f} & "
+             rf"{i['payoff']['all']['mae']:.2f} & {_rng([i['payoff']['bias']], '{:+.2f}')} & & -- & --\\")
+    L.append(r"\bottomrule")
+    L.append(r"\end{tabular}}")
+    L.append(r"\end{small}\end{center}")
+    L.append(r"\vskip -0.1in")
+    L.append(r"\end{table*}")
+    print("\n".join(L))
+
+
+def rescore(a):
+    """Re-score every saved sample set for this eval folder (no retraining), e.g. after adding a metric."""
+    tag = "also_" + os.path.basename(os.path.normpath(a.eval))
+    for sp in sorted(glob.glob(os.path.join(a.runs, "*", tag, "samples.npy"))):
+        score(argparse.Namespace(eval=a.eval, samples=sp, label=None, out=a.out))
 
 
 def main(argv=None):
@@ -144,8 +249,14 @@ def main(argv=None):
     t = sub.add_parser("table")
     t.add_argument("--eval", required=True); t.add_argument("--results", required=True)
     t.add_argument("--real_world", action="store_true", help="also list each model's real-world (no rescaling) prices")
+    r = sub.add_parser("rescore")
+    r.add_argument("--eval", required=True); r.add_argument("--runs", required=True, help="e.g. runs/spy_ctx15")
+    r.add_argument("--out", required=True)
+    x = sub.add_parser("latex", help="the paper table (table*), straight from the result files")
+    x.add_argument("--eval", required=True); x.add_argument("--results", required=True)
+    x.add_argument("--market", help='market results glob, for the implied-vol columns (e.g. "results/spy_ctx15/market/*.json")')
     a = ap.parse_args(argv)
-    {"build": build, "score": score, "table": table}[a.cmd](a)
+    {"build": build, "score": score, "table": table, "rescore": rescore, "latex": latex}[a.cmd](a)
 
 
 if __name__ == "__main__":

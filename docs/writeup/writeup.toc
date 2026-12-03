@@ -11,7 +11,7 @@
 \contentsline {subsection}{\numberline {6.1}Baselines (A0)}{7}{subsection.6.1}%
 \contentsline {subsection}{\numberline {6.2}A1: AR transformer + diffusion head (the thesis model)}{7}{subsection.6.2}%
 \contentsline {subsection}{\numberline {6.3}A2: AR transformer + token head (Kronos-style baseline)}{7}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's model relates)}{8}{subsection.6.4}%
+\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's RNADE relates)}{8}{subsection.6.4}%
 \contentsline {subsection}{\numberline {6.5}A4 / A5: GANs}{8}{subsection.6.5}%
 \contentsline {subsection}{\numberline {6.6}A6: Pure diffusion (no autoregression)}{8}{subsection.6.6}%
 \contentsline {subsection}{\numberline {6.7}A7: Path normalizing flow}{8}{subsection.6.7}%
@@ -28,16 +28,17 @@
 \contentsline {subsection}{\numberline {8.3}Against market prices (Massive)}{14}{subsection.8.3}%
 \contentsline {paragraph}{What this says.}{14}{section*.5}%
 \contentsline {subsection}{\numberline {8.4}Regularization, and why AR + diffusion is unstable here}{15}{subsection.8.4}%
-\contentsline {section}{\numberline {9}SPY: our models on Kian's split}{15}{section.9}%
+\contentsline {section}{\numberline {9}SPY: every model on one year of index options}{15}{section.9}%
 \contentsline {paragraph}{What this says.}{16}{section*.6}%
 \contentsline {subsection}{\numberline {9.1}Kian's RNADE on the same days}{17}{subsection.9.1}%
 \contentsline {subsection}{\numberline {9.2}Ablation: the harness with a 15-day context}{17}{subsection.9.2}%
-\contentsline {section}{\numberline {10}Kian's RNADE on SPY (one year of real calls)}{18}{section.10}%
-\contentsline {paragraph}{Pipeline.}{18}{section*.7}%
-\contentsline {paragraph}{Results, and how they line up with the harness.}{19}{figure.11}%
-\contentsline {paragraph}{Extended notebook}{19}{section*.9}%
-\contentsline {section}{\numberline {11}Running things (cheat sheet)}{20}{section.11}%
-\contentsline {section}{\numberline {12}What we can claim, and what is left}{20}{section.12}%
-\contentsline {paragraph}{Claims supported by the data.}{20}{section*.10}%
-\contentsline {paragraph}{Left to do (in order).}{21}{section*.11}%
-\contentsline {section}{\numberline {A}Training curves}{22}{appendix.A}%
+\contentsline {subsection}{\numberline {9.3}Every model on the same data, scored on dollar price and implied vol}{18}{subsection.9.3}%
+\contentsline {section}{\numberline {10}Kian's RNADE on SPY (one year of real calls)}{19}{section.10}%
+\contentsline {paragraph}{Pipeline.}{19}{section*.7}%
+\contentsline {paragraph}{Results, and how they line up with the harness.}{20}{figure.11}%
+\contentsline {paragraph}{Extended notebook}{20}{section*.9}%
+\contentsline {section}{\numberline {11}Running things (cheat sheet)}{21}{section.11}%
+\contentsline {section}{\numberline {12}What we can claim, and what is left}{21}{section.12}%
+\contentsline {paragraph}{Claims supported by the data.}{21}{section*.10}%
+\contentsline {paragraph}{Left to do (in order).}{22}{section*.11}%
+\contentsline {section}{\numberline {A}Training curves}{23}{appendix.A}%

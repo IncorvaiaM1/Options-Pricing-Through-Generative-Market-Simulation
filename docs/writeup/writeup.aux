@@ -32,7 +32,7 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Baselines (A0)}{7}{subsection.6.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.2}A1: AR transformer + diffusion head (the thesis model)}{7}{subsection.6.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.3}A2: AR transformer + token head (Kronos-style baseline)}{7}{subsection.6.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's model relates)}{8}{subsection.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}A3: RNADE (and how Kian's RNADE relates)}{8}{subsection.6.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.5}A4 / A5: GANs}{8}{subsection.6.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.6}A6: Pure diffusion (no autoregression)}{8}{subsection.6.6}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.7}A7: Path normalizing flow}{8}{subsection.6.7}\protected@file@percent }
@@ -61,8 +61,8 @@
 \@writefile{toc}{\contentsline {paragraph}{What this says.}{14}{section*.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Regularization, and why AR + diffusion is unstable here}{15}{subsection.8.4}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Real megacap data. The later the diffusion head stops, the better it prices; the token head is stable.}}{15}{table.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {9}SPY: our models on Kian's split}{15}{section.9}\protected@file@percent }
-\newlabel{sec:spy}{{9}{15}{SPY: our models on Kian's split}{section.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}SPY: every model on one year of index options}{15}{section.9}\protected@file@percent }
+\newlabel{sec:spy}{{9}{15}{SPY: every model on one year of index options}{section.9}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces SPY, 233 test days (Nov 2025 to Oct 2026). Market error in vol points (put wing $k\in [-2.5,-1.5]$, ATM $[-0.5,0.5]$, call wing $[1.5,2.5]$); backtest on the 20-day return (targets: coverage 0.90, below-5\% 0.05).}}{15}{table.9}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces SPY against the market by moneyness (GANs and path flow left out; see the table). Right: RNADE's error is flat around zero at every strike; the other models are too cheap on puts and too expensive on calls, i.e.\ their smiles are flatter than SPY's skew.}}{16}{figure.8}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{What this says.}{16}{section*.6}\protected@file@percent }
@@ -72,18 +72,21 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Ablation: the harness with a 15-day context}{17}{subsection.9.2}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces SPY test year, harness slice. The 15-day export has slightly fewer quotes (22{,}311 vs 23{,}188) because moneyness is measured in context realized vol, so the $|k|\le 2.5$ window shifts a little.}}{18}{table.11}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Kian's extended notebook on the full set (158{,}165 OTM quotes, 10 to 30 trading days). Left: error by moneyness for the risk-neutral and real-world versions and Black-Scholes at realized vol. Right: the average smile; the model follows SPY's skew from $-3$ to $+2$ std and only misses the extremes (deep puts 29\% vs the market's 40\%, and the market's upturn in far calls).}}{18}{figure.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {10}Kian's RNADE on SPY (one year of real calls)}{18}{section.10}\protected@file@percent }
-\newlabel{sec:kian}{{10}{18}{Kian's RNADE on SPY (one year of real calls)}{section.10}{}}
-\@writefile{toc}{\contentsline {paragraph}{Pipeline.}{18}{section*.7}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Because the rows span deep in-the-money to far out-of-the-money strikes, price $R^2$ comes out high for every pricer, simple baselines included. For the paper we therefore compare in implied vol by moneyness, where differences between models are easier to see.}}{19}{table.12}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Left: average implied vol of SPY calls, market vs Kian's model. The model is 4 to 5 vol points too high near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}}{19}{figure.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Results, and how they line up with the harness.}{19}{figure.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Extended notebook}{19}{section*.9}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Mean absolute gap between price and discounted realized payoff by day, model vs market. The spikes are large SPY moves (March and October 2026), where both are far from what happened.}}{20}{figure.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {11}Running things (cheat sheet)}{20}{section.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {12}What we can claim, and what is left}{20}{section.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Claims supported by the data.}{20}{section*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Left to do (in order).}{21}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {A}Training curves}{22}{appendix.A}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Left: synthetic (\texttt  {full1}), losses go flat early for the AR models; the path flows overfit. Right: real data, best-checkpoint runs (training up to 3{,}000 steps, validation every 25).}}{22}{figure.13}\protected@file@percent }
-\gdef \@abspage@last{22}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Every model on the same data, scored on dollar price and implied vol}{18}{subsection.9.3}\protected@file@percent }
+\newlabel{sec:same}{{9.3}{18}{Every model on the same data, scored on dollar price and implied vol}{subsection.9.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces SPY, every model on the same data. Left: dollar price vs market over all strikes, risk-neutral prices. Right: the harness's implied-vol error on its 22k-quote slice. Ranges are over three seeds. Tables in \texttt  {archive/full5/spy\_ctx15/} (\texttt  {kian\_eval\_table.md}, \texttt  {r2\_table.md}).}}{19}{table.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Kian's RNADE on SPY (one year of real calls)}{19}{section.10}\protected@file@percent }
+\newlabel{sec:kian}{{10}{19}{Kian's RNADE on SPY (one year of real calls)}{section.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Pipeline.}{19}{section*.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces Because the rows span deep in-the-money to far out-of-the-money strikes, price $R^2$ comes out high for every pricer, simple baselines included. For the paper we therefore compare in implied vol by moneyness, where differences between models are easier to see.}}{20}{table.13}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Left: average implied vol of SPY calls, market vs Kian's RNADE. The model is 4 to 5 vol points too high near the money, converging by 2 std out. Right: model minus market price grows with time to expiry.}}{20}{figure.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Results, and how they line up with the harness.}{20}{figure.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Extended notebook}{20}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Mean absolute gap between price and discounted realized payoff by day, model vs market. The spikes are large SPY moves (March and October 2026), where both are far from what happened.}}{21}{figure.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {11}Running things (cheat sheet)}{21}{section.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {12}What we can claim, and what is left}{21}{section.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Claims supported by the data.}{21}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Left to do (in order).}{22}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Training curves}{23}{appendix.A}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Left: synthetic (\texttt  {full1}), losses go flat early for the AR models; the path flows overfit. Right: real data, best-checkpoint runs (training up to 3{,}000 steps, validation every 25).}}{23}{figure.13}\protected@file@percent }
+\gdef \@abspage@last{23}
