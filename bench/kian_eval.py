@@ -17,6 +17,11 @@ Black-Scholes baseline and intrinsic value are scored on exactly those rows for 
   # per model (scripts/run_model.sh does this when KIAN_EVAL is set): samples for those contexts, then
   python -m bench.kian_eval score --eval bench_data/kian_eval_ctx15 --samples runs/.../also_kian_eval_ctx15/samples.npy
   python -m bench.kian_eval table --eval bench_data/kian_eval_ctx15 --results "results/spy_ctx15/kian/*.json"
+
+Original setup (his first notebook, SPY_options_1y_PRICED.csv): 119k calls, 10 to 30 trading days, priced with the
+model's raw paths (real-world drift, no risk-neutral rescaling), discounted at 4%. Needs a 30-day-horizon export:
+  python -m bench.kian_eval build-original --export bench_data/real/spy_ctx15_h30 --out bench_data/kian_orig_ctx15_h30
+then score as above and use `latex --pricing P` (the default for this folder).
 """
 import argparse
 import glob
@@ -53,9 +58,66 @@ def build(a):
           f"({(d.Type == 'call').sum():,} calls, {(d.Type == 'put').sum():,} puts)")
 
 
+def build_original(a):
+    """Kian's original evaluation: his calls-only CSV (10 to 30 trading days), contexts rebuilt from the harness price
+    history for every observation date (so no date is dropped for lack of a realized future)."""
+    d = pd.read_csv(os.path.expanduser(a.kian_csv))
+    cfg = json.load(open(os.path.join(a.export, "config.json")))
+    L, H = cfg["ctx_len"], cfg["horizon"]
+    if d["Trading Days Remaining"].max() > H:
+        raise SystemExit(f"rows go to {d['Trading Days Remaining'].max()} trading days but {a.export} forecasts {H}; "
+                         f"export with --horizon {d['Trading Days Remaining'].max()}")
+    px = pd.read_csv(os.path.join(os.path.expanduser(a.raw), "prices.csv"), index_col="Date", parse_dates=True).sort_index()
+    s = px[px.columns[0]].dropna()
+    lr = np.clip(np.log(s).diff().dropna(), -0.7, 0.7)
+    dates = sorted(d["Observation Date"].unique())
+    last = lr.index[-1].strftime("%Y-%m-%d")
+    if dates[-1] > last:
+        raise SystemExit(f"price history ends {last}, options go to {dates[-1]}: re-download prices (bench.real download)")
+    ctx, rv = [], {}
+    for dt in dates:
+        h = lr.loc[:dt]
+        if h.index[-1].strftime("%Y-%m-%d") != dt:
+            raise SystemExit(f"no price on {dt}")
+        ctx.append(h.values[-L:]); rv[dt] = float(np.sqrt(np.mean(h.values[-20:] ** 2) * 252))
+    # spot: unadjusted close (strikes are unadjusted). From the fixed notebook's CSV where it has the date, otherwise
+    # the adjusted close scaled by the nearest known unadjusted / adjusted ratio
+    spot = {}
+    if a.spot_csv and os.path.exists(os.path.expanduser(a.spot_csv)):
+        f = pd.read_csv(os.path.expanduser(a.spot_csv)).groupby("Observation Date")["Spot"].first()
+        known = {dt: float(v) for dt, v in f.items()}
+        ratios = {dt: known[dt] / float(s.loc[dt]) for dt in known if pd.Timestamp(dt) in s.index}
+        rk = sorted(ratios)
+        for dt in dates:
+            if dt in known:
+                spot[dt] = known[dt]
+            else:
+                near = min(rk, key=lambda x: abs(pd.Timestamp(x) - pd.Timestamp(dt)))
+                spot[dt] = float(s.loc[dt]) * ratios[near]
+    else:
+        print("!! no --spot_csv: using the adjusted close as spot (slightly off for strikes, which are unadjusted)")
+        spot = {dt: float(s.loc[dt]) for dt in dates}
+    d["Type"] = "call"
+    d["Spot"] = d["Observation Date"].map(spot)
+    d["Realized Vol"] = d["Observation Date"].map(rv)
+    d["ctx_row"] = d["Observation Date"].map({dt: j for j, dt in enumerate(dates)})
+    os.makedirs(a.out, exist_ok=True)
+    np.save(os.path.join(a.out, "eval_ctx.npy"), np.array(ctx, dtype=np.float32))
+    for fn in ("train.npy", "val.npy"):
+        shutil.copy(os.path.join(a.export, fn), os.path.join(a.out, fn))
+    c2 = dict(cfg, n_eval=len(dates), kian_csv=os.path.abspath(os.path.expanduser(a.kian_csv)), export=a.export,
+              n_rows=int(len(d)), mode="original")
+    json.dump(c2, open(os.path.join(a.out, "config.json"), "w"), indent=1)
+    d.to_csv(os.path.join(a.out, "rows.csv.gz"), index=False)
+    print(f"{a.out}: {len(dates)} days ({dates[0]} .. {dates[-1]}), {len(d):,} calls, "
+          f"{d['Trading Days Remaining'].min()} to {d['Trading Days Remaining'].max()} trading days")
+
+
 def metrics(y, f):
     ok = np.isfinite(y) & np.isfinite(f)
     y, f = y[ok], f[ok]
+    if len(y) == 0:
+        return dict(r2=None, mae=None, n=0)
     return dict(r2=float(1 - np.sum((y - f) ** 2) / np.sum((y - y.mean()) ** 2)), mae=float(np.mean(np.abs(y - f))),
                 n=int(ok.sum()))
 
@@ -117,35 +179,45 @@ def references(ev):
     d["bsm"] = np.where(call, c, p)
     d["intrinsic"] = np.where(call, np.maximum(S - K * np.exp(-R * T), 0), np.maximum(K * np.exp(-R * T) - S, 0))
     d["market"] = d["Market Price"]
-    return report(d, {"Market price itself": "market",
-                      "Kian's RNADE (his notebook), risk-neutral": "Model Q Price",
-                      "Kian's RNADE (his notebook), real-world": "Model P Price",
-                      "Black-Scholes at 20-day realized vol": "bsm", "Intrinsic value only (no model)": "intrinsic"})
+    cols = {"Market price itself": "market"}
+    if "Model Q Price" in d:
+        cols["Kian's RNADE (his notebook), risk-neutral"] = "Model Q Price"
+        cols["Kian's RNADE (his notebook), real-world"] = "Model P Price"
+    if "Generated Price" in d:  # his original notebook: real-world paths, calls only
+        cols["Kian's RNADE (his notebook), real-world"] = "Generated Price"
+    cols.update({"Black-Scholes at 20-day realized vol": "bsm", "Intrinsic value only (no model)": "intrinsic"})
+    out = report(d, cols)
+    out["_mean_payoff"] = float(d["Real Price"].mean())
+    out["_mean_market"] = float(d["Market Price"].mean())
+    return out
 
 
 def table(a):
     rows = []
     for name, m in references(a.eval).items():
-        rows.append((name, m))
+        if not name.startswith("_"):
+            rows.append((name, m))
     for f in sorted(glob.glob(a.results)):
         r = json.load(open(f))
         rows.append((f"{r['label']}, risk-neutral", r["Q"]))
-        if a.real_world:
+        if a.real_world or json.load(open(os.path.join(a.eval, "config.json"))).get("mode") == "original":
             rows.append((f"{r['label']}, real-world", r["P"]))
     rows.sort(key=lambda t: t[1]["all"]["mae"])
     n = rows[-1][1]["all"]["n"]
-    print(f"Kian's evaluation: {n:,} SPY options (<= 20 trading days), price vs market\n")
+    g = lambda m, k, f: "--" if m[k] is None else f.format(m[k])
+    print(f"Kian's evaluation: {n:,} SPY options, price vs market\n")
     print("| model | R^2 all | MAE $ all | R^2 calls | MAE $ calls | R^2 puts | MAE $ puts |\n|---|---|---|---|---|---|---|")
     for name, m in rows:
-        print(f"| {name} | {m['all']['r2']:.4f} | {m['all']['mae']:.2f} | {m['calls']['r2']:.4f} | {m['calls']['mae']:.2f} | "
-              f"{m['puts']['r2']:.4f} | {m['puts']['mae']:.2f} |")
+        print(f"| {name} | {g(m['all'], 'r2', '{:.4f}')} | {g(m['all'], 'mae', '{:.2f}')} | {g(m['calls'], 'r2', '{:.4f}')} | "
+              f"{g(m['calls'], 'mae', '{:.2f}')} | {g(m['puts'], 'r2', '{:.4f}')} | {g(m['puts'], 'mae', '{:.2f}')} |")
     pr = [(nm, m["payoff"]) for nm, m in rows if "payoff" in m]
     if pr:
         pr.sort(key=lambda t: t[1]["all"]["mae"])
         print("\nSame options, price vs what each option actually paid at expiry (discounted at r)\n")
         print("| model | R^2 | MAE $ | MAE $ calls | MAE $ puts | mean (price - payoff) $ | closer to payoff than market |\n|---|---|---|---|---|---|---|")
         for nm, v in pr:
-            print(f"| {nm} | {v['all']['r2']:.4f} | {v['all']['mae']:.2f} | {v['calls']['mae']:.2f} | {v['puts']['mae']:.2f} | "
+            print(f"| {nm} | {g(v['all'], 'r2', '{:.4f}')} | {g(v['all'], 'mae', '{:.2f}')} | {g(v['calls'], 'mae', '{:.2f}')} | "
+                  f"{g(v['puts'], 'mae', '{:.2f}')} | "
                   f"{v['bias']:+.2f} | {v['closer_than_market']:.1%} |")
 
 
@@ -166,8 +238,11 @@ def _rng(vals, fmt):
 
 
 def latex(a):
-    """The paper table: model vs market, model vs realized payoff, market vs payoff, plus implied-vol error."""
+    """The paper table: model vs market, model vs realized payoff (with the market's own row), plus implied-vol error."""
     from bench.r2 import score as iv_score
+    ecfg = json.load(open(os.path.join(a.eval, "config.json")))
+    original = ecfg.get("mode") == "original"
+    P = a.pricing or ("P" if original else "Q")
     kres, ivres = {}, {}
     for f in glob.glob(a.results):
         r = json.load(open(f)); lab = r["label"]
@@ -180,53 +255,67 @@ def latex(a):
                 lab = r["label"]; base = lab[:-3] if lab[-3:-1] == "_s" else lab
                 ivres.setdefault(base, []).append(r)
     ref = references(a.eval)
+    mp = ref["_mean_payoff"]
     n = ref["Market price itself"]["all"]["n"]
     nfmt = f"{n:,}".replace(",", "{,}")
-    L = []
-    L.append(r"\begin{table*}[t]")
-    L.append(r"\caption{Every model on the same SPY data (test year Nov 2025 to Oct 2026, identical 15-day contexts). "
-             rf"Dollar prices of {nfmt} traded SPY calls and puts (10 to 20 trading days to expiry, all strikes), priced "
-             r"risk-neutrally ($r=4\%$, $q=1.2\%$), compared with the market price and with what each option actually "
-             r"paid at expiry, discounted at $r$. Bias: mean (price $-$ payoff). Implied vol: mean absolute error and "
-             r"$R^2$ vs the market on out-of-the-money quotes. Ranges are over three seeds.}")
-    L.append(r"\label{tab:same-data}")
-    L.append(r"\vskip 0.1in")
-    L.append(r"\begin{center}\begin{small}")
-    L.append(r"\resizebox{\textwidth}{!}{%")
-    L.append(r"\begin{tabular}{@{}lcc c ccc c cc@{}}")
-    L.append(r"\toprule")
-    L.append(r"& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{3}{c}{\textbf{vs realized payoff}} & & "
-             r"\multicolumn{2}{c}{\textbf{Implied vol vs market}}\\")
-    L.append(r"\cmidrule{2-3}\cmidrule{5-7}\cmidrule{9-10}")
-    L.append(r"\textbf{Model} & \textbf{$R^2$} & \textbf{MAE (\$)} & & \textbf{$R^2$} & \textbf{MAE (\$)} & "
-             r"\textbf{Bias (\$)} & & \textbf{$|$err$|$ (vol pts)} & \textbf{$R^2$}\\")
-    L.append(r"\midrule")
+    iv = bool(ivres)
+    if original:
+        what = (rf"Dollar prices of {nfmt} traded SPY calls with 10 to 30 trading days to expiry (all strikes), the option "
+                r"set and pricing of Kian's original notebook: ")
+    else:
+        what = rf"Dollar prices of {nfmt} traded SPY calls and puts (10 to 20 trading days to expiry, all strikes), "
+    how = (r"priced with each model's simulated paths as they are (real-world drift, no risk-neutral adjustment), "
+           r"discounted at $r=4\%$" if P == "P" else
+           r"priced risk-neutrally (paths rescaled to the forward, $r=4\%$, $q=1.2\%$)")
+    L = [r"\begin{table*}[t]",
+         r"\caption{Every model on the same SPY data (test year Nov 2025 to Oct 2026, identical 15-day contexts). " + what + how +
+         r", compared with the market price and with what each option actually paid at expiry, discounted at $r$. "
+         rf"Avg price: mean price per option (the options paid \${mp:.2f} on average). Bias: mean (price $-$ payoff)."
+         + (r" Implied vol: mean absolute error and $R^2$ vs the market on out-of-the-money quotes." if iv else "")
+         + r" Ranges are over three seeds.}",
+         r"\label{tab:same-data" + ("-original" if original else "") + "}",
+         r"\vskip 0.1in", r"\begin{center}\begin{small}", r"\resizebox{\textwidth}{!}{%",
+         r"\begin{tabular}{@{}lcc c cccc" + (" c cc" if iv else "") + "@{}}", r"\toprule",
+         r"& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{4}{c}{\textbf{vs realized payoff}}"
+         + (r" & & \multicolumn{2}{c}{\textbf{Implied vol vs market}}" if iv else "") + r"\\",
+         r"\cmidrule{2-3}\cmidrule{5-8}" + (r"\cmidrule{10-11}" if iv else ""),
+         r"\textbf{Model} & \textbf{$R^2$} & \textbf{MAE (\$)} & & \textbf{Avg price (\$)} & \textbf{$R^2$} & "
+         r"\textbf{MAE (\$)} & \textbf{Bias (\$)}" + (r" & & \textbf{$|$err$|$ (vol pts)} & \textbf{$R^2$}" if iv else "") + r"\\",
+         r"\midrule"]
+    tail = r" & & -- & --" if iv else ""
+    sg = lambda v: _rng([v], "{:+.2f}").replace("$-$", "$-").replace("+", "$+") + "$" if v is not None else "--"
+
+    def sgr(vals):
+        lo, hi = min(vals), max(vals)
+        a_, b_ = sg(lo), sg(hi)
+        return a_ if a_ == b_ else f"{a_} to {b_}"
+
+    L.append(rf"Realized payoff (what the options paid) & -- & -- & & {mp:.2f} & -- & -- & --{tail}\\")
     m = ref["Market price itself"]["payoff"]
-    L.append(rf"Market price & -- & -- & & {m['all']['r2']:.3f} & {m['all']['mae']:.2f} & {_rng([m['bias']], '{:+.2f}')} & & -- & --\\")
+    L.append(rf"Market price & -- & -- & & {mp + m['bias']:.2f} & {m['all']['r2']:.3f} & {m['all']['mae']:.2f} & {sg(m['bias'])}{tail}\\")
     L.append(r"\midrule")
+
+    def row(name, ms, ivs=()):
+        c = [_rng([x["all"]["r2"] for x in ms], "{:.3f}"), _rng([x["all"]["mae"] for x in ms], "{:.2f}"),
+             _rng([mp + x["payoff"]["bias"] for x in ms], "{:.2f}"), _rng([x["payoff"]["all"]["r2"] for x in ms], "{:.3f}"),
+             _rng([x["payoff"]["all"]["mae"] for x in ms], "{:.2f}"), sgr([x["payoff"]["bias"] for x in ms])]
+        ivc = ""
+        if iv:
+            ivc = " & & " + (_rng([x["iv_mae"] for x in ivs], "{:.2f}") if ivs else "--") + " & " + \
+                  (_rng([x["iv_r2"] for x in ivs], "{:.2f}") if ivs else "--")
+        return f"{name} & {c[0]} & {c[1]} & & {c[2]} & {c[3]} & {c[4]} & {c[5]}{ivc}\\\\"
+
+    kname = "Kian's RNADE (his notebook), " + ("real-world" if P == "P" else "risk-neutral")
     for key, name in PAPER_NAMES:
         if key not in kres:
             continue
-        rs = kres[key]; ivs = ivres.get(key, [])
+        rs = kres[key]
         seeds = f" ({len(rs)} seeds)" if len(rs) > 1 else ""
-        cells = [_rng([r["Q"]["all"]["r2"] for r in rs], "{:.3f}"), _rng([r["Q"]["all"]["mae"] for r in rs], "{:.2f}"),
-                 _rng([r["Q"]["payoff"]["all"]["r2"] for r in rs], "{:.3f}"),
-                 _rng([r["Q"]["payoff"]["all"]["mae"] for r in rs], "{:.2f}"),
-                 _rng([r["Q"]["payoff"]["bias"] for r in rs], "{:+.2f}"),
-                 _rng([r["iv_mae"] for r in ivs], "{:.2f}"), _rng([r["iv_r2"] for r in ivs], "{:.2f}")]
-        L.append(f"{name}{seeds} & {cells[0]} & {cells[1]} & & {cells[2]} & {cells[3]} & {cells[4]} & & {cells[5]} & {cells[6]}\\\\")
-        if key == "a3k_kian_rnade":
-            k = ref["Kian's RNADE (his notebook), risk-neutral"]
-            L.append(rf"\quad same model, original notebook run & {k['all']['r2']:.3f} & {k['all']['mae']:.2f} & & "
-                     rf"{k['payoff']['all']['r2']:.3f} & {k['payoff']['all']['mae']:.2f} & {_rng([k['payoff']['bias']], '{:+.2f}')} & & -- & --\\")
-    i = ref["Intrinsic value only (no model)"]
-    L.append(rf"Intrinsic value only (no model) & {i['all']['r2']:.3f} & {i['all']['mae']:.2f} & & {i['payoff']['all']['r2']:.3f} & "
-             rf"{i['payoff']['all']['mae']:.2f} & {_rng([i['payoff']['bias']], '{:+.2f}')} & & -- & --\\")
-    L.append(r"\bottomrule")
-    L.append(r"\end{tabular}}")
-    L.append(r"\end{small}\end{center}")
-    L.append(r"\vskip -0.1in")
-    L.append(r"\end{table*}")
+        L.append(row(name + seeds, [r[P] for r in rs], ivres.get(key, [])))
+        if key == "a3k_kian_rnade" and kname in ref:
+            L.append(row(r"\quad same model, original notebook run", [ref[kname]]))
+    L.append(row("Intrinsic value only (no model)", [ref["Intrinsic value only (no model)"]]))
+    L += [r"\bottomrule", r"\end{tabular}}", r"\end{small}\end{center}", r"\vskip -0.1in", r"\end{table*}"]
     print("\n".join(L))
 
 
@@ -249,14 +338,22 @@ def main(argv=None):
     t = sub.add_parser("table")
     t.add_argument("--eval", required=True); t.add_argument("--results", required=True)
     t.add_argument("--real_world", action="store_true", help="also list each model's real-world (no rescaling) prices")
+    o = sub.add_parser("build-original", help="Kian's original calls-only, 10 to 30 day evaluation")
+    o.add_argument("--kian_csv", default="~/scratch/kian_project/SPY_options_1y_PRICED.csv")
+    o.add_argument("--spot_csv", default="~/scratch/kian_project/SPY_options_1y_calls_puts_PRICED.csv",
+                   help="unadjusted spot per date (the fixed notebook's CSV has it)")
+    o.add_argument("--raw", default="bench_data/real_raw/spy", help="folder with prices.csv")
+    o.add_argument("--export", required=True); o.add_argument("--out", required=True)
     r = sub.add_parser("rescore")
     r.add_argument("--eval", required=True); r.add_argument("--runs", required=True, help="e.g. runs/spy_ctx15")
     r.add_argument("--out", required=True)
     x = sub.add_parser("latex", help="the paper table (table*), straight from the result files")
     x.add_argument("--eval", required=True); x.add_argument("--results", required=True)
     x.add_argument("--market", help='market results glob, for the implied-vol columns (e.g. "results/spy_ctx15/market/*.json")')
+    x.add_argument("--pricing", choices=["Q", "P"], help="Q risk-neutral, P raw paths (default: P for build-original folders)")
     a = ap.parse_args(argv)
-    {"build": build, "score": score, "table": table, "rescore": rescore, "latex": latex}[a.cmd](a)
+    {"build": build, "build-original": build_original, "score": score, "table": table, "rescore": rescore,
+     "latex": latex}[a.cmd](a)
 
 
 if __name__ == "__main__":
