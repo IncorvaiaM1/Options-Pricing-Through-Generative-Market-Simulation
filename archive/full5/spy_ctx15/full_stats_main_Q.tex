@@ -1,0 +1,82 @@
+% data summary
+\begin{table}[t]
+\caption{Option data used for the price comparisons.}
+\label{tab:data-main}
+\vskip 0.1in
+\begin{center}\begin{small}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Observations & 150{,}053\\
+Contracts & 23{,}647\\
+Observation dates & 230\\
+Period & 2025-12-01 to 2026-10-29\\
+Calls / puts & 66{,}979 / 83{,}074\\
+Trading days to expiry & 10 to 20\\
+Strikes & 100 to 1050 (SPY 632 to 779)\\
+Mean market price & \$15.47\\
+Mean realized payoff (discounted) & \$14.68\\
+Expired worthless & 67.4\%\\
+\bottomrule
+\end{tabular}
+\end{small}\end{center}
+\vskip -0.1in
+\end{table}
+
+\begin{table*}[t]
+\caption{Model prices vs the market price (dollars), risk-neutral (paths rescaled to the forward, r = 4\%, q = 1.2\%). Bias = mean (prediction $-$ target); AE = absolute error. Seeds averaged where a model has three.}
+\label{tab:full-main-Q-market}
+\vskip 0.1in
+\begin{center}\begin{small}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{N} & \textbf{Mean pred.} & \textbf{Mean target} & \textbf{Bias} & \textbf{MAE} & \textbf{RMSE} & \textbf{Median AE} & \textbf{95th pct AE} & \textbf{$R^2$}\\
+\midrule
+Kian's RNADE (3 seeds, mean) & 150{,}053 & 15.18 & 15.47 & $-$0.29 & 0.91 & 1.48 & 0.47 & 3.21 & 0.998\\
+Kian's RNADE, original notebook run & 150{,}053 & 15.17 & 15.47 & $-$0.30 & 0.89 & 1.45 & 0.46 & 3.08 & 0.998\\
+Our RNADE (3 seeds, mean) & 150{,}053 & 15.24 & 15.47 & $-$0.23 & 1.11 & 1.76 & 0.59 & 3.83 & 0.998\\
+Pure diffusion & 150{,}053 & 14.87 & 15.47 & $-$0.59 & 1.11 & 1.71 & 0.65 & 3.69 & 0.998\\
+AR + diffusion & 150{,}053 & 15.26 & 15.47 & $-$0.21 & 1.17 & 2.34 & 0.60 & 4.02 & 0.996\\
+GARCH & 150{,}053 & 15.01 & 15.47 & $-$0.45 & 1.25 & 1.86 & 0.79 & 4.09 & 0.997\\
+AR + tokens & 150{,}053 & 15.96 & 15.47 & 0.50 & 1.34 & 1.94 & 0.83 & 4.12 & 0.997\\
+Black-Scholes at realized vol & 150{,}053 & 14.54 & 15.47 & $-$0.93 & 1.47 & 2.18 & 0.94 & 4.61 & 0.996\\
+Bootstrap & 150{,}053 & 14.44 & 15.47 & $-$1.03 & 1.51 & 2.23 & 0.97 & 4.69 & 0.996\\
+Neural SDE (GAN) & 150{,}053 & 12.88 & 15.47 & $-$2.59 & 2.75 & 4.03 & 1.61 & 8.68 & 0.987\\
+Conditional GAN & 150{,}053 & 12.78 & 15.47 & $-$2.69 & 2.80 & 4.12 & 1.62 & 8.85 & 0.986\\
+Black-Scholes at 20-day realized vol (closed form) & 150{,}053 & 14.50 & 15.47 & $-$0.97 & 1.44 & 2.14 & 0.91 & 4.60 & 0.996\\
+Intrinsic value only (no model) & 150{,}053 & 12.78 & 15.47 & $-$2.69 & 2.83 & 4.20 & 1.58 & 9.18 & 0.986\\
+\bottomrule
+\end{tabular}}
+\end{small}\end{center}
+\vskip -0.1in
+\end{table*}
+
+\begin{table*}[t]
+\caption{Model prices vs the realized payoff (dollars), risk-neutral (paths rescaled to the forward, r = 4\%, q = 1.2\%). Bias = mean (prediction $-$ target); AE = absolute error. Seeds averaged where a model has three.}
+\label{tab:full-main-Q-payoff}
+\vskip 0.1in
+\begin{center}\begin{small}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{N} & \textbf{Mean pred.} & \textbf{Mean target} & \textbf{Bias} & \textbf{MAE} & \textbf{RMSE} & \textbf{Median AE} & \textbf{95th pct AE} & \textbf{$R^2$}\\
+\midrule
+Market price & 150{,}053 & 15.47 & 14.68 & 0.79 & 6.38 & 11.83 & 2.29 & 27.01 & 0.899\\
+Kian's RNADE (3 seeds, mean) & 150{,}053 & 15.18 & 14.68 & 0.50 & 6.36 & 12.02 & 2.20 & 27.64 & 0.895\\
+Kian's RNADE, original notebook run & 150{,}053 & 15.17 & 14.68 & 0.49 & 6.35 & 12.01 & 2.18 & 27.67 & 0.896\\
+Our RNADE (3 seeds, mean) & 150{,}053 & 15.24 & 14.68 & 0.56 & 6.37 & 11.94 & 2.20 & 27.20 & 0.897\\
+Pure diffusion & 150{,}053 & 14.87 & 14.68 & 0.20 & 6.15 & 11.91 & 1.73 & 27.37 & 0.897\\
+AR + diffusion & 150{,}053 & 15.26 & 14.68 & 0.58 & 6.36 & 12.04 & 2.03 & 27.72 & 0.895\\
+GARCH & 150{,}053 & 15.01 & 14.68 & 0.34 & 6.22 & 11.91 & 1.93 & 27.43 & 0.897\\
+AR + tokens & 150{,}053 & 15.96 & 14.68 & 1.28 & 6.79 & 12.15 & 2.90 & 27.12 & 0.893\\
+Black-Scholes at realized vol & 150{,}053 & 14.54 & 14.68 & $-$0.14 & 5.94 & 11.90 & 1.27 & 27.51 & 0.897\\
+Bootstrap & 150{,}053 & 14.44 & 14.68 & $-$0.24 & 5.91 & 11.92 & 1.17 & 27.75 & 0.897\\
+Neural SDE (GAN) & 150{,}053 & 12.88 & 14.68 & $-$1.80 & 5.39 & 12.32 & 0.00 & 29.12 & 0.890\\
+Conditional GAN & 150{,}053 & 12.78 & 14.68 & $-$1.90 & 5.35 & 12.33 & 0.00 & 29.31 & 0.890\\
+Black-Scholes at 20-day realized vol (closed form) & 150{,}053 & 14.50 & 14.68 & $-$0.18 & 5.92 & 11.91 & 1.25 & 27.52 & 0.897\\
+Intrinsic value only (no model) & 150{,}053 & 12.78 & 14.68 & $-$1.90 & 5.36 & 12.35 & 0.00 & 29.42 & 0.889\\
+\bottomrule
+\end{tabular}}
+\end{small}\end{center}
+\vskip -0.1in
+\end{table*}

@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\caption{Every model on the same SPY data (test year Nov 2025 to Oct 2026, identical 15-day contexts). Dollar prices of 119{,}355 traded SPY calls with 10 to 30 trading days to expiry (all strikes), the option set and pricing of Kian's original notebook: priced risk-neutrally (paths rescaled to the forward, $r=4\%$, $q=1.2\%$), compared with the market price and with what each option actually paid at expiry, discounted at $r$. Avg price: mean price per option (the options paid \$27.01 on average). Bias: mean (price $-$ payoff). Ranges are over three seeds.}
+\label{tab:same-data-original}
+\vskip 0.1in
+\begin{center}\begin{small}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcc c cccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{4}{c}{\textbf{vs realized payoff}}\\
+\cmidrule{2-3}\cmidrule{5-8}
+\textbf{Model} & \textbf{$R^2$} & \textbf{MAE (\$)} & & \textbf{Avg price (\$)} & \textbf{$R^2$} & \textbf{MAE (\$)} & \textbf{Bias (\$)}\\
+\midrule
+Realized payoff (what the options paid) & -- & -- & & 27.01 & -- & -- & --\\
+Market price & -- & -- & & 26.82 & 0.890 & 9.97 & $-0.19$\\
+\midrule
+Kian's RNADE (3 seeds) & 0.999 & 1.07--1.19 & & 26.24--26.58 & 0.884 & 10.00--10.20 & $-0.77$ to $-0.43$\\
+Our RNADE (3 seeds) & 0.998 & 1.35--1.47 & & 26.16--26.47 & 0.888--0.890 & 9.72--9.86 & $-0.85$ to $-0.54$\\
+Pure diffusion & 0.998 & 1.46 & & 26.18 & 0.887 & 10.01 & $-0.82$\\
+AR + diffusion & 0.990 & 1.91 & & 27.13 & 0.878 & 10.68 & $+0.12$\\
+GARCH & 0.998 & 1.62 & & 26.63 & 0.888 & 10.26 & $-0.38$\\
+AR + tokens & 0.997 & 1.87 & & 27.86 & 0.881 & 11.04 & $+0.85$\\
+Black-Scholes at realized vol & 0.997 & 1.79 & & 25.83 & 0.889 & 9.78 & $-1.18$\\
+Bootstrap & 0.997 & 1.84 & & 25.68 & 0.887 & 9.79 & $-1.33$\\
+Neural SDE (GAN) & 0.988 & 3.69 & & 23.30 & 0.874 & 9.26 & $-3.71$\\
+Conditional GAN & 0.987 & 3.79 & & 23.20 & 0.873 & 9.23 & $-3.81$\\
+Intrinsic value only (no model) & 0.988 & 3.61 & & 23.44 & 0.874 & 9.25 & $-3.57$\\
+\bottomrule
+\end{tabular}}
+\end{small}\end{center}
+\vskip -0.1in
+\end{table*}
