@@ -137,9 +137,8 @@ def report(d, cols):
     return out
 
 
-def score(a):
-    d = pd.read_csv(os.path.join(a.eval, "rows.csv.gz"))
-    smp = np.load(a.samples).astype(np.float64)
+def price_rows(d, smp):
+    """Risk-neutral (Q) and raw-path (P) prices of every row of d from samples [E, N, H] of daily log returns."""
     assert smp.shape[0] == d["ctx_row"].max() + 1, "samples were not generated for this eval folder"
     G_all = np.exp(np.cumsum(smp, -1))  # [E, N, H] growth to each day
     pq, pp = np.full(len(d), np.nan), np.full(len(d), np.nan)
@@ -153,7 +152,13 @@ def score(a):
         pay = lambda S: np.where(call, np.maximum(S - K, 0), np.maximum(K - S, 0)).mean(0)
         pq[g.index] = pay(S0 * Gq) * disc
         pp[g.index] = pay(S0 * G) * disc
-    d["model_Q"], d["model_P"] = pq, pp
+    return pq, pp
+
+
+def score(a):
+    d = pd.read_csv(os.path.join(a.eval, "rows.csv.gz"))
+    smp = np.load(a.samples).astype(np.float64)
+    d["model_Q"], d["model_P"] = price_rows(d, smp)
     mp = os.path.join(os.path.dirname(a.samples), "meta.json")
     label = a.label or (json.load(open(mp)).get("label") if os.path.exists(mp) else os.path.basename(os.path.dirname(a.samples)))
     out = dict(label=label, eval=a.eval, **report(d, {"Q": "model_Q", "P": "model_P"}))
@@ -261,10 +266,10 @@ def latex(a):
     iv = bool(ivres)
     if original:
         what = (rf"Dollar prices of {nfmt} traded SPY calls with 10 to 30 trading days to expiry (all strikes), the option "
-                r"set and pricing of Kian's original notebook: ")
+                r"set of Kian's original notebook, ")
     else:
         what = rf"Dollar prices of {nfmt} traded SPY calls and puts (10 to 20 trading days to expiry, all strikes), "
-    how = (r"priced with each model's simulated paths as they are (real-world drift, no risk-neutral adjustment), "
+    how = ((r"priced as in that notebook, " if original else r"priced ") + r"with each model's simulated paths as they are (real-world drift, no risk-neutral adjustment), "
            r"discounted at $r=4\%$" if P == "P" else
            r"priced risk-neutrally (paths rescaled to the forward, $r=4\%$, $q=1.2\%$)")
     L = [r"\begin{table*}[t]",
@@ -273,7 +278,7 @@ def latex(a):
          rf"Avg price: mean price per option (the options paid \${mp:.2f} on average). Bias: mean (price $-$ payoff)."
          + (r" Implied vol: mean absolute error and $R^2$ vs the market on out-of-the-money quotes." if iv else "")
          + r" Ranges are over three seeds.}",
-         r"\label{tab:same-data" + ("-original" if original else "") + "}",
+         r"\label{tab:same-data" + ("-original" if original else "") + ("-rn" if original and P == "Q" else "") + "}",
          r"\vskip 0.1in", r"\begin{center}\begin{small}", r"\resizebox{\textwidth}{!}{%",
          r"\begin{tabular}{@{}lcc c cccc" + (" c cc" if iv else "") + "@{}}", r"\toprule",
          r"& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{4}{c}{\textbf{vs realized payoff}}"
@@ -319,6 +324,151 @@ def latex(a):
     print("\n".join(L))
 
 
+def full_stats(pred, target):
+    """Kian's notebook metrics (cell 15), one comparison."""
+    ok = np.isfinite(pred) & np.isfinite(target)
+    p, t = pred[ok], target[ok]
+    e = p - t; ae = np.abs(e)
+    tv = np.sum((t - t.mean()) ** 2)
+    return {"N": int(len(e)), "Mean Prediction": float(p.mean()), "Mean Target": float(t.mean()), "Bias": float(e.mean()),
+            "MAE": float(ae.mean()), "RMSE": float(np.sqrt(np.mean(e ** 2))), "Median Absolute Error": float(np.median(ae)),
+            "95th Percentile Absolute Error": float(np.quantile(ae, 0.95)), "R²": float(1 - np.sum(e ** 2) / tv) if tv > 0 else float("nan")}
+
+
+STAT_COLS = ["N", "Mean Prediction", "Mean Target", "Bias", "MAE", "RMSE", "Median Absolute Error",
+             "95th Percentile Absolute Error", "R²"]
+
+
+def dataset_summary(d):
+    call = d["Type"] == "call"
+    return {"Observations": f"{len(d):,}", "Contracts": f"{d['Contract Ticker'].nunique():,}",
+            "Observation dates": f"{d['Observation Date'].nunique():,}",
+            "Period": f"{d['Observation Date'].min()} to {d['Observation Date'].max()}",
+            "Calls / puts": f"{int(call.sum()):,} / {int((~call).sum()):,}",
+            "Trading days to expiry": f"{int(d['Trading Days Remaining'].min())} to {int(d['Trading Days Remaining'].max())}",
+            "Strikes": f"{d['Strike'].min():.0f} to {d['Strike'].max():.0f} (SPY {d['Spot'].min():.0f} to {d['Spot'].max():.0f})",
+            "Mean market price": f"${d['Market Price'].mean():.2f}",
+            "Mean realized payoff (discounted)": f"${d['Real Price'].mean():.2f}",
+            "Expired worthless": f"{(d['Actual Payoff'] == 0).mean():.1%}"}
+
+
+def full_report(a):
+    """Kian's full metric set (N, mean prediction / target, bias, MAE, RMSE, median and 95th-percentile absolute error,
+    R^2) for every model vs the market, vs the realized payoff, and market vs payoff, plus a description of the data.
+    Re-prices every row from the saved samples (a few minutes, CPU). Writes <out>/full_stats_<pricing>.{md,csv,tex}."""
+    d = pd.read_csv(os.path.join(a.eval, "rows.csv.gz"))
+    ecfg = json.load(open(os.path.join(a.eval, "config.json")))
+    original = ecfg.get("mode") == "original"
+    P = a.pricing or ("P" if original else "Q")
+    mk, pay = d["Market Price"].to_numpy(float), d["Real Price"].to_numpy(float)
+    tag = "also_" + os.path.basename(os.path.normpath(a.eval))
+    names = dict(PAPER_NAMES)
+    runs = {}
+    for sp in sorted(glob.glob(os.path.join(a.runs, "*", tag, "samples.npy"))):
+        mp = os.path.join(os.path.dirname(sp), "meta.json")
+        lab = json.load(open(mp)).get("label") if os.path.exists(mp) else os.path.basename(os.path.dirname(os.path.dirname(sp)))
+        base = lab[:-3] if lab[-3:-1] == "_s" else lab
+        if base not in names:
+            continue
+        pq, pp = price_rows(d, np.load(sp).astype(np.float64))
+        runs.setdefault(base, []).append((lab, pq if P == "Q" else pp))
+        print(f"  priced {lab}", flush=True)
+    # reference prices
+    T = d["Calendar Days Remaining"].to_numpy() / 365
+    S, K, sig = d["Spot"].to_numpy(), d["Strike"].to_numpy(), d["Realized Vol"].to_numpy()
+    call = (d["Type"] == "call").to_numpy()
+    sd = np.maximum(sig * np.sqrt(T), 1e-12)
+    d1 = (np.log(S / K) + (R - Q + 0.5 * sig ** 2) * T) / sd; d2 = d1 - sd
+    bsm = np.where(call, S * np.exp(-Q * T) * _ncdf(d1) - K * np.exp(-R * T) * _ncdf(d2),
+                   K * np.exp(-R * T) * _ncdf(-d2) - S * np.exp(-Q * T) * _ncdf(-d1))
+    intr = np.where(call, np.maximum(S - K * np.exp(-R * T), 0), np.maximum(K * np.exp(-R * T) - S, 0))
+    kcol = "Generated Price" if "Generated Price" in d else ("Model Q Price" if P == "Q" else "Model P Price")
+
+    rows = []  # (group, name, stats)
+    rows.append(("payoff", "Market price", full_stats(mk, pay)))
+
+    def add(name, price):
+        rows.append(("market", name, full_stats(price, mk)))
+        rows.append(("payoff", name, full_stats(price, pay)))
+
+    for key, name in PAPER_NAMES:
+        if key not in runs:
+            continue
+        for lab, price in runs[key]:
+            sfx = lab[len(key):]
+            add(name + (f" (seed {sfx[2:]})" if sfx else (" (seed 0)" if len(runs[key]) > 1 else "")), price)
+        if key == "a3k_kian_rnade" and kcol in d and not (original and P == "Q"):
+            add("Kian's RNADE, original notebook run", d[kcol].to_numpy(float))
+    add("Black-Scholes at 20-day realized vol (closed form)", bsm)
+    add("Intrinsic value only (no model)", intr)
+
+    os.makedirs(a.out, exist_ok=True)
+    stem = os.path.join(a.out, f"full_stats_{'original' if original else 'main'}_{P}")
+    ds = dataset_summary(d)
+    pricing = ("risk-neutral (paths rescaled to the forward, r = 4%, q = 1.2%)" if P == "Q" else
+               "real-world (each model's raw simulated paths, no rescaling), discounted at r = 4%")
+    # CSV
+    pd.DataFrame([dict(comparison=("Model vs Market" if g == "market" else ("Market vs Payoff" if n == "Market price" else "Model vs Payoff")),
+                       model=n, **st) for g, n, st in rows]).to_csv(stem + ".csv", index=False)
+    # Markdown
+    md = ["# Option pricing statistics, every model", "", "## Data", ""]
+    md += [f"- **{k}:** {v}" for k, v in ds.items()]
+    md += [f"- **Pricing:** {pricing}", f"- **Payoff:** what each option paid at expiry, discounted at r back to the observation date", ""]
+    md += ["## How to read the columns", "",
+           "- **Mean Prediction / Mean Target:** average price from the model (or market) and average of what it is compared against.",
+           "- **Bias:** mean (prediction - target). Positive = priced too high on average.",
+           "- **MAE / RMSE:** typical size of the error in dollars; RMSE weights large misses more.",
+           "- **Median / 95th percentile absolute error:** the typical row, and the worst 5% of rows.",
+           "- **R²:** share of the variation in the target the prices explain (1 = perfect, 0 = no better than the average). "
+           "Against the market every sensible pricer scores above 0.98 because deep in-the-money options are mostly intrinsic value; "
+           "against a single realized payoff even the market scores about 0.89.", ""]
+    for title, g in (("Model vs Market", "market"), ("vs Realized Payoff", "payoff")):
+        md += [f"## {title}", "", "| model | " + " | ".join(STAT_COLS) + " |", "|---|" + "---|" * len(STAT_COLS)]
+        for gg, n, st in rows:
+            if gg == g:
+                md.append(f"| {n} | " + " | ".join(f"{st[c]:,}" if c == "N" else f"{st[c]:.4f}" for c in STAT_COLS) + " |")
+        md.append("")
+    open(stem + ".md", "w").write("\n".join(md))
+    # LaTeX: data box + two tables, seeds averaged
+    def tex_rows(g):
+        agg = {}
+        order = []
+        for gg, n, st in rows:
+            if gg != g:
+                continue
+            base = n.split(" (seed")[0]
+            if base not in agg:
+                agg[base] = []; order.append(base)
+            agg[base].append(st)
+        out = []
+        for b in order:
+            sts = agg[b]
+            mean = {c: float(np.mean([x[c] for x in sts])) for c in STAT_COLS}
+            nm = b + (f" ({len(sts)} seeds, mean)" if len(sts) > 1 else "")
+            cells = [f"{int(mean['N']):,}".replace(",", "{,}")] + [_rng([mean[c]], "{:.2f}" if c != "R²" else "{:.3f}")
+                                                                   for c in STAT_COLS[1:]]
+            out.append(nm.replace("&", r"\&") + " & " + " & ".join(cells) + r"\\")
+        return out
+    hdr = (r"\textbf{Model} & \textbf{N} & \textbf{Mean pred.} & \textbf{Mean target} & \textbf{Bias} & \textbf{MAE} & "
+           r"\textbf{RMSE} & \textbf{Median AE} & \textbf{95th pct AE} & \textbf{$R^2$}\\")
+    lab = "orig" if original else "main"
+    tex = [r"% data summary", r"\begin{table}[t]", r"\caption{Option data used for the price comparisons.}",
+           rf"\label{{tab:data-{lab}}}", r"\vskip 0.1in", r"\begin{center}\begin{small}", r"\begin{tabular}{@{}ll@{}}", r"\toprule"]
+    tex += [f"{k} & {str(v).replace('$', chr(92) + '$').replace('%', chr(92) + '%').replace(',', '{,}')}" + r"\\" for k, v in ds.items()]
+    tex += [r"\bottomrule", r"\end{tabular}", r"\end{small}\end{center}", r"\vskip -0.1in", r"\end{table}", ""]
+    for title, g, tl in (("vs the market price", "market", "market"), ("vs the realized payoff", "payoff", "payoff")):
+        tex += [r"\begin{table*}[t]",
+                rf"\caption{{Model prices {title} (dollars), {pricing.replace('%', chr(92) + '%')}. "
+                r"Bias = mean (prediction $-$ target); AE = absolute error. Seeds averaged where a model has three.}",
+                rf"\label{{tab:full-{lab}-{P}-{tl}}}", r"\vskip 0.1in", r"\begin{center}\begin{small}",
+                r"\resizebox{\textwidth}{!}{%", r"\begin{tabular}{@{}lrrrrrrrrr@{}}", r"\toprule", hdr, r"\midrule"]
+        tex += tex_rows(g)
+        tex += [r"\bottomrule", r"\end{tabular}}", r"\end{small}\end{center}", r"\vskip -0.1in", r"\end{table*}", ""]
+    open(stem + ".tex", "w").write("\n".join(tex))
+    print("\n".join(md))
+    print(f"\nwrote {stem}.md / .csv / .tex")
+
+
 def rescore(a):
     """Re-score every saved sample set for this eval folder (no retraining), e.g. after adding a metric."""
     tag = "also_" + os.path.basename(os.path.normpath(a.eval))
@@ -338,6 +488,9 @@ def main(argv=None):
     t = sub.add_parser("table")
     t.add_argument("--eval", required=True); t.add_argument("--results", required=True)
     t.add_argument("--real_world", action="store_true", help="also list each model's real-world (no rescaling) prices")
+    fr = sub.add_parser("full", help="Kian's full metric set for every model (re-prices from samples)")
+    fr.add_argument("--eval", required=True); fr.add_argument("--runs", required=True); fr.add_argument("--out", required=True)
+    fr.add_argument("--pricing", choices=["Q", "P"])
     o = sub.add_parser("build-original", help="Kian's original calls-only, 10 to 30 day evaluation")
     o.add_argument("--kian_csv", default="~/scratch/kian_project/SPY_options_1y_PRICED.csv")
     o.add_argument("--spot_csv", default="~/scratch/kian_project/SPY_options_1y_calls_puts_PRICED.csv",
@@ -352,7 +505,7 @@ def main(argv=None):
     x.add_argument("--market", help='market results glob, for the implied-vol columns (e.g. "results/spy_ctx15/market/*.json")')
     x.add_argument("--pricing", choices=["Q", "P"], help="Q risk-neutral, P raw paths (default: P for build-original folders)")
     a = ap.parse_args(argv)
-    {"build": build, "build-original": build_original, "score": score, "table": table, "rescore": rescore,
+    {"build": build, "build-original": build_original, "score": score, "full": full_report, "table": table, "rescore": rescore,
      "latex": latex}[a.cmd](a)
 
 
