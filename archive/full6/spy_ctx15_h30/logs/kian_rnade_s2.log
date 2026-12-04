@@ -1,0 +1,55 @@
+# run_model.sh kian_rnade bench_data/real/spy_ctx15_h30 --seed 2
+# start 2026-12-03T15:49:53-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A3k Kian RNADE on cuda: 7,621 params, D=45 (context 15 + forecast 30), train (1967, 45), val (206, 45)
+step      1  train NLL 83.0147  val NLL 96.7178  3s
+step     26  train NLL 74.4817  val NLL 84.2854  5s
+step     51  train NLL 69.7050  val NLL 76.4988  6s
+step     76  train NLL 67.7070  val NLL 72.7272  8s
+step    101  train NLL 66.1998  val NLL 70.0704  9s
+step    126  train NLL 64.9969  val NLL 67.9021  10s
+step    151  train NLL 64.2389  val NLL 66.4786  12s
+step    176  train NLL 63.7980  val NLL 65.6386  13s
+step    201  train NLL 63.5027  val NLL 65.1086  15s
+step    226  train NLL 63.2722  val NLL 64.7287  16s
+step    251  train NLL 63.0744  val NLL 64.4217  18s
+step    276  train NLL 62.8917  val NLL 64.1485  19s
+step    301  train NLL 62.7169  val NLL 63.8902  20s
+step    326  train NLL 62.5472  val NLL 63.6425  22s
+step    351  train NLL 62.3784  val NLL 63.4037  23s
+step    376  train NLL 62.2047  val NLL 63.1681  25s
+step    401  train NLL 62.0204  val NLL 62.9282  26s
+step    426  train NLL 61.8224  val NLL 62.6795  28s
+step    451  train NLL 61.6126  val NLL 62.4244  29s
+step    476  train NLL 61.3978  val NLL 62.1707  30s
+step    501  train NLL 61.1860  val NLL 61.9288  32s
+step    526  train NLL 60.9812  val NLL 61.7055  33s
+step    551  train NLL 60.7827  val NLL 61.5042  35s
+step    576  train NLL 60.5888  val NLL 61.3266  36s
+step    601  train NLL 60.3995  val NLL 61.1732  38s
+step    626  train NLL 60.2152  val NLL 61.0443  39s
+step    651  train NLL 60.0363  val NLL 60.9392  41s
+step    676  train NLL 59.8624  val NLL 60.8561  42s
+step    701  train NLL 59.6931  val NLL 60.7920  43s
+step    726  train NLL 59.5278  val NLL 60.7433  45s
+step    751  train NLL 59.3658  val NLL 60.7062  46s
+step    776  train NLL 59.2065  val NLL 60.6782  48s
+step    801  train NLL 59.0500  val NLL 60.6568  49s
+step    826  train NLL 58.8962  val NLL 60.6404  51s
+step    851  train NLL 58.7448  val NLL 60.6292  52s
+step    876  train NLL 58.5956  val NLL 60.6242  53s
+step    901  train NLL 58.4487  val NLL 60.6261  55s
+step    926  train NLL 58.3042  val NLL 60.6349  56s
+step    951  train NLL 58.1623  val NLL 60.6499  58s
+converged at epoch 971: val NLL 60.6660
+keeping epoch 882 (best val NLL 60.6240)
+wrote runs/spy_ctx15_h30/kian_rnade_s2/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/kian_rnade_s2/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+generated in 2s
+[a3k_kian_rnade_s2] CRPS 0.02516  cov90 0.91  exceed 1%/5% 0.000/0.004  QLIKE -5.138
+    payoff bias t-stats by k: -2.0:+10.8  -1.5:+9.2  -1.0:+7.6  -0.5:+5.5  +0.0:+3.3  +0.5:+3.0  +1.0:+2.1  +1.5:+1.1  +2.0:+1.1
+[a3k_kian_rnade_s2] Kian eval, 119,355 rows: risk-neutral R^2 0.9988  MAE $1.07   (real-world R^2 0.9911  MAE $3.28)
+saved figs/spy_ctx15_h30/paths_a3k_kian_rnade_s2.png
+done: kian_rnade on spy_ctx15_h30
+# end 2026-12-03T15:53:21-05:00 exit 0 elapsed 208s

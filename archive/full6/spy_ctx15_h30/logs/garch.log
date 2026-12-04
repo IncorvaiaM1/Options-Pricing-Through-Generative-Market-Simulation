@@ -1,0 +1,14 @@
+# run_model.sh garch bench_data/real/spy_ctx15_h30 
+# start 2026-12-03T14:57:13-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+fitted GARCH-t: {'omega': 2e-06, 'alpha': 0.209516, 'beta': 0.789484, 'nu': 5.503424, 'nll': -3.313049}
+wrote runs/spy_ctx15_h30/garch/samples.npy (223, 8192, 30)
+fitted GARCH-t: {'omega': 2e-06, 'alpha': 0.209516, 'beta': 0.789484, 'nu': 5.503424, 'nll': -3.313049}
+wrote runs/spy_ctx15_h30/garch/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+[baseline_garch] CRPS 0.02416  cov90 0.93  exceed 1%/5% 0.000/0.018  QLIKE -5.239
+    payoff bias t-stats by k: -2.0:+5.0  -1.5:+5.1  -1.0:+5.5  -0.5:+6.0  +0.0:-1.7  +0.5:-0.4  +1.0:+0.9  +1.5:+2.5  +2.0:+5.9
+[baseline_garch] Kian eval, 119,355 rows: risk-neutral R^2 0.9978  MAE $1.62   (real-world R^2 0.9973  MAE $1.84)
+saved figs/spy_ctx15_h30/paths_baseline_garch.png
+done: garch on spy_ctx15_h30
+# end 2026-12-03T14:57:51-05:00 exit 0 elapsed 38s

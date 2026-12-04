@@ -1,0 +1,135 @@
+# run_model.sh pure_diffusion bench_data/real/spy_ctx15_h30 --steps 3000 --log_every 25
+# start 2026-12-03T14:51:58-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A6 pure diffusion: 3,913,758 params; train (1967, 45)
+step      1 train 0.9893 val 0.9934 12s
+step     25 train 0.9526 val 0.9591 12s
+step     50 train 0.8505 val 0.8569 12s
+step     75 train 0.6958 val 0.6893 12s
+step    100 train 0.4977 val 0.4951 12s
+step    125 train 0.3533 val 0.3610 12s
+step    150 train 0.2703 val 0.2800 12s
+step    175 train 0.2083 val 0.2552 12s
+step    200 train 0.2143 val 0.2460 12s
+step    225 train 0.2457 val 0.2423 12s
+step    250 train 0.1934 val 0.2416 13s
+step    275 train 0.2276 val 0.2398 13s
+step    300 train 0.2238 val 0.2399 13s
+step    325 train 0.2408 val 0.2389 13s
+step    350 train 0.1954 val 0.2355 13s
+step    375 train 0.1958 val 0.2339 13s
+step    400 train 0.2201 val 0.2343 13s
+step    425 train 0.2505 val 0.2318 13s
+step    450 train 0.1972 val 0.2307 13s
+step    475 train 0.2144 val 0.2307 13s
+step    500 train 0.1987 val 0.2318 13s
+step    525 train 0.1663 val 0.2308 13s
+step    550 train 0.2152 val 0.2308 13s
+step    575 train 0.2010 val 0.2333 13s
+step    600 train 0.2303 val 0.2350 13s
+step    625 train 0.2148 val 0.2329 13s
+step    650 train 0.2178 val 0.2322 14s
+step    675 train 0.1952 val 0.2328 14s
+step    700 train 0.1990 val 0.2340 14s
+step    725 train 0.1809 val 0.2344 14s
+step    750 train 0.1941 val 0.2373 14s
+step    775 train 0.1703 val 0.2354 14s
+step    800 train 0.2178 val 0.2361 14s
+step    825 train 0.2436 val 0.2358 14s
+step    850 train 0.1979 val 0.2366 14s
+step    875 train 0.1931 val 0.2393 14s
+step    900 train 0.2092 val 0.2367 14s
+step    925 train 0.2032 val 0.2385 14s
+step    950 train 0.1841 val 0.2412 14s
+step    975 train 0.1698 val 0.2419 14s
+step   1000 train 0.1860 val 0.2431 14s
+step   1025 train 0.1766 val 0.2435 14s
+step   1050 train 0.1834 val 0.2459 15s
+step   1075 train 0.1888 val 0.2506 15s
+step   1100 train 0.1692 val 0.2528 15s
+step   1125 train 0.1491 val 0.2523 15s
+step   1150 train 0.1867 val 0.2512 15s
+step   1175 train 0.1813 val 0.2542 15s
+step   1200 train 0.1801 val 0.2555 15s
+step   1225 train 0.1635 val 0.2560 15s
+step   1250 train 0.1729 val 0.2602 15s
+step   1275 train 0.1933 val 0.2598 15s
+step   1300 train 0.1575 val 0.2606 15s
+step   1325 train 0.1802 val 0.2645 15s
+step   1350 train 0.1725 val 0.2673 15s
+step   1375 train 0.1909 val 0.2683 15s
+step   1400 train 0.1481 val 0.2690 15s
+step   1425 train 0.1531 val 0.2719 15s
+step   1450 train 0.1770 val 0.2766 16s
+step   1475 train 0.1596 val 0.2738 16s
+step   1500 train 0.1383 val 0.2774 16s
+step   1525 train 0.1339 val 0.2755 16s
+step   1550 train 0.1806 val 0.2806 16s
+step   1575 train 0.1379 val 0.2781 16s
+step   1600 train 0.1425 val 0.2846 16s
+step   1625 train 0.1424 val 0.2889 16s
+step   1650 train 0.1736 val 0.2885 16s
+step   1675 train 0.1947 val 0.2926 16s
+step   1700 train 0.1676 val 0.2967 16s
+step   1725 train 0.1332 val 0.2925 16s
+step   1750 train 0.1713 val 0.2931 16s
+step   1775 train 0.1315 val 0.2972 16s
+step   1800 train 0.1385 val 0.2978 16s
+step   1825 train 0.1376 val 0.3021 16s
+step   1850 train 0.1498 val 0.3040 17s
+step   1875 train 0.1500 val 0.3065 17s
+step   1900 train 0.1415 val 0.3075 17s
+step   1925 train 0.1475 val 0.3095 17s
+step   1950 train 0.1376 val 0.3108 17s
+step   1975 train 0.1152 val 0.3121 17s
+step   2000 train 0.1583 val 0.3147 17s
+step   2025 train 0.1284 val 0.3129 17s
+step   2050 train 0.1570 val 0.3165 17s
+step   2075 train 0.1373 val 0.3199 17s
+step   2100 train 0.1133 val 0.3229 17s
+step   2125 train 0.1158 val 0.3228 17s
+step   2150 train 0.1555 val 0.3246 17s
+step   2175 train 0.1649 val 0.3263 17s
+step   2200 train 0.1636 val 0.3280 17s
+step   2225 train 0.1134 val 0.3302 17s
+step   2250 train 0.1555 val 0.3309 18s
+step   2275 train 0.1288 val 0.3331 18s
+step   2300 train 0.1540 val 0.3348 18s
+step   2325 train 0.1502 val 0.3342 18s
+step   2350 train 0.1352 val 0.3370 18s
+step   2375 train 0.1134 val 0.3380 18s
+step   2400 train 0.1579 val 0.3386 18s
+step   2425 train 0.0939 val 0.3397 18s
+step   2450 train 0.1265 val 0.3405 18s
+step   2475 train 0.1078 val 0.3422 18s
+step   2500 train 0.1361 val 0.3402 18s
+step   2525 train 0.1083 val 0.3423 18s
+step   2550 train 0.1181 val 0.3438 18s
+step   2575 train 0.1317 val 0.3458 18s
+step   2600 train 0.1367 val 0.3466 18s
+step   2625 train 0.1415 val 0.3480 18s
+step   2650 train 0.1079 val 0.3470 19s
+step   2675 train 0.1211 val 0.3479 19s
+step   2700 train 0.1199 val 0.3488 19s
+step   2725 train 0.1107 val 0.3486 19s
+step   2750 train 0.1148 val 0.3495 19s
+step   2775 train 0.1188 val 0.3503 19s
+step   2800 train 0.1278 val 0.3493 19s
+step   2825 train 0.1193 val 0.3519 19s
+step   2850 train 0.1034 val 0.3504 19s
+step   2875 train 0.1266 val 0.3513 19s
+step   2900 train 0.1114 val 0.3513 19s
+step   2925 train 0.1182 val 0.3532 19s
+step   2950 train 0.1149 val 0.3526 19s
+step   2975 train 0.1413 val 0.3529 19s
+step   3000 train 0.1038 val 0.3524 19s
+keeping step 475 (best val 0.2307)
+wrote runs/spy_ctx15_h30/pure_diffusion/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/pure_diffusion/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+[a6_pure_diffusion] CRPS 0.02489  cov90 0.88  exceed 1%/5% 0.013/0.076  QLIKE -5.309
+    payoff bias t-stats by k: -2.0:+1.4  -1.5:+0.9  -1.0:+0.5  -0.5:-0.3  +0.0:+5.4  +0.5:+5.3  +1.0:+4.8  +1.5:+4.3  +2.0:+5.9
+[a6_pure_diffusion] Kian eval, 119,355 rows: risk-neutral R^2 0.9981  MAE $1.46   (real-world R^2 0.9787  MAE $5.52)
+saved figs/spy_ctx15_h30/paths_a6_pure_diffusion.png
+done: pure_diffusion on spy_ctx15_h30
+# end 2026-12-03T14:56:08-05:00 exit 0 elapsed 251s

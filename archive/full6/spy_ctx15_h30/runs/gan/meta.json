@@ -1,0 +1,6 @@
+{
+ "label": "a4_gan",
+ "n_params": 283934,
+ "train_seconds": 390.1123538017273,
+ "gen_seconds": 3.7452239990234375
+}

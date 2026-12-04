@@ -1,0 +1,12 @@
+# run_model.sh bsm bench_data/real/spy_ctx15_h30 
+# start 2026-12-03T14:56:08-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+wrote runs/spy_ctx15_h30/bsm/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/bsm/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+[baseline_bsm] CRPS 0.02412  cov90 0.89  exceed 1%/5% 0.018/0.040  QLIKE -5.404
+    payoff bias t-stats by k: -2.0:-0.7  -1.5:+0.4  -1.0:+2.2  -0.5:+4.0  +0.0:-3.1  +0.5:-2.2  +1.0:-1.7  +1.5:-1.6  +2.0:-0.9
+[baseline_bsm] Kian eval, 119,355 rows: risk-neutral R^2 0.9971  MAE $1.79   (real-world R^2 0.9956  MAE $2.24)
+saved figs/spy_ctx15_h30/paths_baseline_bsm.png
+done: bsm on spy_ctx15_h30
+# end 2026-12-03T14:56:41-05:00 exit 0 elapsed 33s

@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\caption{Every model on the same SPY data (test year Nov 2025 to Oct 2026, identical 15-day contexts). Dollar prices of 119{,}355 traded SPY calls with 10 to 30 trading days to expiry (all strikes), the option set and pricing of Kian's original notebook: priced with each model's simulated paths as they are (real-world drift, no risk-neutral adjustment), discounted at $r=4\%$, compared with the market price and with what each option actually paid at expiry, discounted at $r$. Avg price: mean price per option (the options paid \$27.01 on average). Bias: mean (price $-$ payoff). Ranges are over three seeds.}
+\label{tab:same-data-original}
+\vskip 0.1in
+\begin{center}\begin{small}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcc c cccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{vs market price}} & & \multicolumn{4}{c}{\textbf{vs realized payoff}}\\
+\cmidrule{2-3}\cmidrule{5-8}
+\textbf{Model} & \textbf{$R^2$} & \textbf{MAE (\$)} & & \textbf{Avg price (\$)} & \textbf{$R^2$} & \textbf{MAE (\$)} & \textbf{Bias (\$)}\\
+\midrule
+Realized payoff (what the options paid) & -- & -- & & 27.01 & -- & -- & --\\
+Market price & -- & -- & & 26.82 & 0.890 & 9.97 & $-0.19$\\
+\midrule
+Kian's RNADE (3 seeds) & 0.991 & 3.14--3.28 & & 29.61--29.94 & 0.874 & 11.48--11.61 & $+2.60$ to $+2.93$\\
+\quad same model, original notebook run & 0.993 & 2.83 & & 29.28 & 0.877 & 11.26 & $+2.27$\\
+Our RNADE (3 seeds) & 0.985--0.988 & 3.64--3.96 & & 30.01--30.39 & 0.868--0.879 & 11.38--11.85 & $+3.00$ to $+3.38$\\
+Pure diffusion & 0.979 & 5.52 & & 32.34 & 0.870 & 12.43 & $+5.33$\\
+AR + diffusion & 0.952 & 6.52 & & 33.33 & 0.845 & 13.42 & $+6.32$\\
+GARCH & 0.997 & 1.84 & & 26.25 & 0.889 & 10.13 & $-0.76$\\
+AR + tokens & 0.987 & 4.57 & & 31.34 & 0.873 & 12.38 & $+4.33$\\
+Black-Scholes at realized vol & 0.996 & 2.24 & & 25.14 & 0.888 & 9.66 & $-1.87$\\
+Bootstrap & 0.780 & 12.42 & & 33.88 & 0.722 & 16.49 & $+6.88$\\
+Neural SDE (GAN) & 0.942 & 7.17 & & 29.32 & 0.824 & 12.62 & $+2.31$\\
+Conditional GAN & 0.844 & 11.13 & & 31.76 & 0.766 & 14.82 & $+4.75$\\
+Intrinsic value only (no model) & 0.988 & 3.61 & & 23.44 & 0.874 & 9.25 & $-3.57$\\
+\bottomrule
+\end{tabular}}
+\end{small}\end{center}
+\vskip -0.1in
+\end{table*}

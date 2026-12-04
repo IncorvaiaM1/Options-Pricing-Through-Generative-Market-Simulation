@@ -1,0 +1,7 @@
+{
+ "label": "a6_pure_diffusion",
+ "n_params": 3913758,
+ "train_seconds": 19.450708389282227,
+ "gen_seconds": 35.7164249420166,
+ "kept_step": 475
+}

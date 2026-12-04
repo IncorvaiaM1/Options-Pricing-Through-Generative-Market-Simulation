@@ -1,0 +1,54 @@
+# run_model.sh sde_gan bench_data/real/spy_ctx15_h30 
+# start 2026-12-03T15:16:37-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A5 SDE-GAN: G 188,385 params, D 118,913 params; jumps=False
+step      1  W-dist est -0.1099  gen std 2.937 (real 1.108)  gen max|r| 20.9  53s
+step    250  W-dist est 1.5125  gen std 0.943 (real 1.108)  gen max|r| 9.6  68s
+step    500  W-dist est 1.4941  gen std 0.908 (real 1.108)  gen max|r| 8.4  84s
+step    750  W-dist est 1.5751  gen std 0.836 (real 1.108)  gen max|r| 6.4  100s
+step   1000  W-dist est 2.2192  gen std 0.781 (real 1.108)  gen max|r| 4.6  116s
+step   1250  W-dist est 2.3328  gen std 0.740 (real 1.108)  gen max|r| 4.8  132s
+step   1500  W-dist est 2.8495  gen std 0.650 (real 1.108)  gen max|r| 3.7  148s
+step   1750  W-dist est 3.3728  gen std 0.689 (real 1.108)  gen max|r| 4.4  164s
+step   2000  W-dist est 3.4672  gen std 0.648 (real 1.108)  gen max|r| 4.9  180s
+step   2250  W-dist est 3.6037  gen std 0.627 (real 1.108)  gen max|r| 3.3  196s
+step   2500  W-dist est 3.7133  gen std 0.631 (real 1.108)  gen max|r| 3.6  212s
+step   2750  W-dist est 3.9505  gen std 0.627 (real 1.108)  gen max|r| 3.5  228s
+step   3000  W-dist est 3.6188  gen std 0.591 (real 1.108)  gen max|r| 4.3  244s
+step   3250  W-dist est 4.0845  gen std 0.587 (real 1.108)  gen max|r| 3.1  260s
+step   3500  W-dist est 3.9798  gen std 0.552 (real 1.108)  gen max|r| 3.9  276s
+step   3750  W-dist est 3.8594  gen std 0.552 (real 1.108)  gen max|r| 4.0  292s
+step   4000  W-dist est 4.4551  gen std 0.579 (real 1.108)  gen max|r| 9.2  308s
+step   4250  W-dist est 3.9257  gen std 0.554 (real 1.108)  gen max|r| 4.4  324s
+step   4500  W-dist est 3.9891  gen std 0.532 (real 1.108)  gen max|r| 6.1  340s
+step   4750  W-dist est 4.8558  gen std 0.539 (real 1.108)  gen max|r| 7.0  356s
+step   5000  W-dist est 4.2541  gen std 0.605 (real 1.108)  gen max|r| 6.6  371s
+step   5250  W-dist est 4.5555  gen std 0.504 (real 1.108)  gen max|r| 7.8  387s
+step   5500  W-dist est 4.1611  gen std 0.580 (real 1.108)  gen max|r| 9.0  403s
+step   5750  W-dist est 5.3605  gen std 0.691 (real 1.108)  gen max|r| 10.7  419s
+step   6000  W-dist est 4.4436  gen std 0.480 (real 1.108)  gen max|r| 7.0  435s
+step   6250  W-dist est 4.5854  gen std 0.503 (real 1.108)  gen max|r| 5.5  451s
+step   6500  W-dist est 4.5301  gen std 0.522 (real 1.108)  gen max|r| 5.4  467s
+step   6750  W-dist est 4.7719  gen std 0.485 (real 1.108)  gen max|r| 5.6  483s
+step   7000  W-dist est 5.3395  gen std 0.537 (real 1.108)  gen max|r| 11.9  499s
+step   7250  W-dist est 4.7009  gen std 0.502 (real 1.108)  gen max|r| 7.8  515s
+step   7500  W-dist est 4.4966  gen std 0.483 (real 1.108)  gen max|r| 8.9  531s
+step   7750  W-dist est 4.9478  gen std 0.500 (real 1.108)  gen max|r| 4.5  547s
+step   8000  W-dist est 4.9320  gen std 0.500 (real 1.108)  gen max|r| 7.0  563s
+step   8250  W-dist est 4.8656  gen std 0.482 (real 1.108)  gen max|r| 5.0  579s
+step   8500  W-dist est 4.8011  gen std 0.506 (real 1.108)  gen max|r| 6.5  597s
+step   8750  W-dist est 4.5992  gen std 0.460 (real 1.108)  gen max|r| 3.7  613s
+step   9000  W-dist est 5.0000  gen std 0.453 (real 1.108)  gen max|r| 4.3  631s
+step   9250  W-dist est 5.3265  gen std 0.483 (real 1.108)  gen max|r| 6.0  647s
+step   9500  W-dist est 4.6888  gen std 0.467 (real 1.108)  gen max|r| 4.4  663s
+step   9750  W-dist est 4.5119  gen std 0.482 (real 1.108)  gen max|r| 5.5  678s
+step  10000  W-dist est 4.5683  gen std 0.459 (real 1.108)  gen max|r| 5.0  694s
+wrote runs/spy_ctx15_h30/sde_gan/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/sde_gan/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+[a5_sde_gan] CRPS 0.03627  cov90 0.29  exceed 1%/5% 0.439/0.484  QLIKE 30.237
+    payoff bias t-stats by k: -2.0:+0.2  -1.5:+0.1  -1.0:-0.2  -0.5:-0.9  +0.0:+1.5  +0.5:+0.1  +1.0:-2.2  +1.5:-2.8  +2.0:-1.9
+[a5_sde_gan] Kian eval, 119,355 rows: risk-neutral R^2 0.9881  MAE $3.69   (real-world R^2 0.9419  MAE $7.17)
+saved figs/spy_ctx15_h30/paths_a5_sde_gan.png
+done: sde_gan on spy_ctx15_h30
+# end 2026-12-03T15:30:54-05:00 exit 0 elapsed 857s

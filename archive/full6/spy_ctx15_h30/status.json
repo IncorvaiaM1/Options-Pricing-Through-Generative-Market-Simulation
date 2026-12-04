@@ -1,0 +1,142 @@
+[
+ {
+  "model": "bsm",
+  "status": "ok",
+  "minutes": 0.6,
+  "label": "baseline_bsm",
+  "n_params": 0,
+  "train_s": 0.0,
+  "gen_s": 0.9454100131988525,
+  "error": ""
+ },
+ {
+  "model": "bootstrap",
+  "status": "ok",
+  "minutes": 0.5,
+  "label": "baseline_bootstrap",
+  "n_params": 0,
+  "train_s": 0.0,
+  "gen_s": 0.5550529956817627,
+  "error": ""
+ },
+ {
+  "model": "garch",
+  "status": "ok",
+  "minutes": 0.6,
+  "label": "baseline_garch",
+  "n_params": 4,
+  "train_s": 0.0,
+  "gen_s": 3.5975639820098877,
+  "error": ""
+ },
+ {
+  "model": "ar_diffusion",
+  "status": "ok",
+  "minutes": 9.1,
+  "label": "ar_diffusion",
+  "n_params": 1370625,
+  "train_s": 38.41899871826172,
+  "gen_s": 217.19046330451965,
+  "error": ""
+ },
+ {
+  "model": "ar_token",
+  "status": "ok",
+  "minutes": 2.4,
+  "label": "ar_token256q_mean",
+  "n_params": 119808,
+  "train_s": 19.373472929000854,
+  "gen_s": 35.84190320968628,
+  "error": ""
+ },
+ {
+  "model": "rnade",
+  "status": "ok",
+  "minutes": 14.9,
+  "label": "a3_rnade",
+  "n_params": 46819,
+  "train_s": 819.206592798233,
+  "gen_s": 3.7389097213745117,
+  "error": ""
+ },
+ {
+  "model": "gan",
+  "status": "ok",
+  "minutes": 7.3,
+  "label": "a4_gan",
+  "n_params": 283934,
+  "train_s": 390.1123538017273,
+  "gen_s": 3.7452239990234375,
+  "error": ""
+ },
+ {
+  "model": "sde_gan",
+  "status": "ok",
+  "minutes": 14.3,
+  "label": "a5_sde_gan",
+  "n_params": 188385,
+  "train_s": 694.2900538444519,
+  "gen_s": 20.481771230697632,
+  "error": ""
+ },
+ {
+  "model": "pure_diffusion",
+  "status": "ok",
+  "minutes": 4.2,
+  "label": "a6_pure_diffusion",
+  "n_params": 3913758,
+  "train_s": 19.450708389282227,
+  "gen_s": 35.7164249420166,
+  "error": ""
+ },
+ {
+  "model": "kian_rnade",
+  "status": "ok",
+  "minutes": 3.3,
+  "label": "a3k_kian_rnade",
+  "n_params": 7621,
+  "train_s": 74.7495665550232,
+  "gen_s": null,
+  "error": ""
+ },
+ {
+  "model": "kian_rnade_s1",
+  "status": "ok",
+  "minutes": 3.6,
+  "label": "a3k_kian_rnade_s1",
+  "n_params": 7621,
+  "train_s": 69.80176711082458,
+  "gen_s": null,
+  "error": ""
+ },
+ {
+  "model": "kian_rnade_s2",
+  "status": "ok",
+  "minutes": 3.5,
+  "label": "a3k_kian_rnade_s2",
+  "n_params": 7621,
+  "train_s": 58.84650373458862,
+  "gen_s": null,
+  "error": ""
+ },
+ {
+  "model": "rnade_s1",
+  "status": "ok",
+  "minutes": 15.4,
+  "label": "a3_rnade_s1",
+  "n_params": 46819,
+  "train_s": 826.8013162612915,
+  "gen_s": 4.86309289932251,
+  "error": ""
+ },
+ {
+  "model": "rnade_s2",
+  "status": "ok",
+  "minutes": 15.1,
+  "label": "a3_rnade_s2",
+  "n_params": 46819,
+  "train_s": 829.1302790641785,
+  "gen_s": 3.060835123062134,
+  "error": ""
+ }
+]

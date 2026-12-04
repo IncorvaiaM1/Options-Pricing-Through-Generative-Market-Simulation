@@ -1,0 +1,10 @@
+{
+ "label": "a3k_kian_rnade_s2",
+ "n_params": 7621,
+ "D": 45,
+ "ctx_len": 15,
+ "forecast": 30,
+ "kept_epoch": 882,
+ "best_val_nll": 60.6240348815918,
+ "train_seconds": 58.84650373458862
+}

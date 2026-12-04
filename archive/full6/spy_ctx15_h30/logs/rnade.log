@@ -1,0 +1,54 @@
+# run_model.sh rnade bench_data/real/spy_ctx15_h30 
+# start 2026-12-03T14:37:01-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A3 RNADE on cuda: 46,819 params, D=45
+step      1  train NLL/dim 1.4282  val NLL/dim 1.6994  1s
+step    500  train NLL/dim 1.1579  val NLL/dim 1.1840  21s
+step   1000  train NLL/dim 1.0654  val NLL/dim 1.2052  42s
+step   1500  train NLL/dim 1.0404  val NLL/dim 1.2545  62s
+step   2000  train NLL/dim 0.9289  val NLL/dim 1.2971  83s
+step   2500  train NLL/dim 0.9323  val NLL/dim 1.3492  103s
+step   3000  train NLL/dim 0.8913  val NLL/dim 1.4150  124s
+step   3500  train NLL/dim 0.8635  val NLL/dim 1.4992  144s
+step   4000  train NLL/dim 0.8285  val NLL/dim 1.6059  164s
+step   4500  train NLL/dim 0.8259  val NLL/dim 1.7072  185s
+step   5000  train NLL/dim 0.7929  val NLL/dim 1.8032  205s
+step   5500  train NLL/dim 0.7595  val NLL/dim 1.9131  226s
+step   6000  train NLL/dim 0.7667  val NLL/dim 2.0520  246s
+step   6500  train NLL/dim 0.7390  val NLL/dim 2.1597  267s
+step   7000  train NLL/dim 0.7146  val NLL/dim 2.2727  287s
+step   7500  train NLL/dim 0.7159  val NLL/dim 2.3611  307s
+step   8000  train NLL/dim 0.7206  val NLL/dim 2.4734  328s
+step   8500  train NLL/dim 0.6827  val NLL/dim 2.5434  348s
+step   9000  train NLL/dim 0.6911  val NLL/dim 2.6256  369s
+step   9500  train NLL/dim 0.6856  val NLL/dim 2.7088  389s
+step  10000  train NLL/dim 0.6983  val NLL/dim 2.7753  409s
+step  10500  train NLL/dim 0.6723  val NLL/dim 2.8183  430s
+step  11000  train NLL/dim 0.6772  val NLL/dim 2.8614  450s
+step  11500  train NLL/dim 0.6813  val NLL/dim 2.9219  471s
+step  12000  train NLL/dim 0.6699  val NLL/dim 2.9601  491s
+step  12500  train NLL/dim 0.6594  val NLL/dim 3.0055  511s
+step  13000  train NLL/dim 0.6705  val NLL/dim 3.0499  532s
+step  13500  train NLL/dim 0.6505  val NLL/dim 3.0820  552s
+step  14000  train NLL/dim 0.6367  val NLL/dim 3.1137  573s
+step  14500  train NLL/dim 0.6451  val NLL/dim 3.1256  593s
+step  15000  train NLL/dim 0.6411  val NLL/dim 3.1378  615s
+step  15500  train NLL/dim 0.6597  val NLL/dim 3.1516  636s
+step  16000  train NLL/dim 0.6475  val NLL/dim 3.1663  656s
+step  16500  train NLL/dim 0.6608  val NLL/dim 3.1870  676s
+step  17000  train NLL/dim 0.6609  val NLL/dim 3.1926  697s
+step  17500  train NLL/dim 0.6378  val NLL/dim 3.2049  717s
+step  18000  train NLL/dim 0.6294  val NLL/dim 3.2147  738s
+step  18500  train NLL/dim 0.6545  val NLL/dim 3.2310  758s
+step  19000  train NLL/dim 0.6539  val NLL/dim 3.2353  778s
+step  19500  train NLL/dim 0.6291  val NLL/dim 3.2325  799s
+step  20000  train NLL/dim 0.6353  val NLL/dim 3.2378  819s
+wrote runs/spy_ctx15_h30/rnade/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/rnade/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+[a3_rnade] CRPS 0.02555  cov90 0.89  exceed 1%/5% 0.000/0.045  QLIKE -5.135
+    payoff bias t-stats by k: -2.0:+11.2  -1.5:+8.9  -1.0:+6.9  -0.5:+4.7  +0.0:+3.9  +0.5:+3.4  +1.0:+2.1  +1.5:+0.7  +2.0:+0.7
+[a3_rnade] Kian eval, 119,355 rows: risk-neutral R^2 0.9982  MAE $1.35   (real-world R^2 0.9872  MAE $3.67)
+saved figs/spy_ctx15_h30/paths_a3_rnade.png
+done: rnade on spy_ctx15_h30
+# end 2026-12-03T14:51:57-05:00 exit 0 elapsed 896s

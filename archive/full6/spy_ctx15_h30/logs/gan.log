@@ -1,0 +1,56 @@
+# run_model.sh gan bench_data/real/spy_ctx15_h30 
+# start 2026-12-03T15:09:19-05:00  host atl1-1-03-011-3-0.pace.gatech.edu  git a92420a (dirty)  RUN_TAG=full6
+# env QUICK= N_PATHS=8192 MARKET=  data {'kind': 'real', 'n_train': 1967, 'n_eval': 223, 'tickers': ['SPY']}
+# gpu NVIDIA H100 80GB HBM3, 81559 MiB
+A4 GAN: G 283,934, D 118,913 params
+step      1  W-dist est 0.0220  gen std 0.069 (real 1.108) 14s
+step    250  W-dist est 2.4851  gen std 0.880 (real 1.108) 24s
+step    500  W-dist est 2.4464  gen std 0.781 (real 1.108) 33s
+step    750  W-dist est 2.0178  gen std 0.765 (real 1.108) 42s
+step   1000  W-dist est 2.7245  gen std 0.718 (real 1.108) 52s
+step   1250  W-dist est 2.5015  gen std 0.774 (real 1.108) 61s
+step   1500  W-dist est 2.7955  gen std 0.785 (real 1.108) 71s
+step   1750  W-dist est 3.1442  gen std 0.713 (real 1.108) 80s
+step   2000  W-dist est 3.1644  gen std 0.644 (real 1.108) 89s
+step   2250  W-dist est 3.4459  gen std 0.654 (real 1.108) 99s
+step   2500  W-dist est 3.5464  gen std 0.670 (real 1.108) 108s
+step   2750  W-dist est 3.6856  gen std 0.616 (real 1.108) 118s
+step   3000  W-dist est 3.2933  gen std 0.645 (real 1.108) 127s
+step   3250  W-dist est 4.0025  gen std 0.639 (real 1.108) 136s
+step   3500  W-dist est 3.7207  gen std 0.630 (real 1.108) 146s
+step   3750  W-dist est 3.6396  gen std 0.628 (real 1.108) 155s
+step   4000  W-dist est 4.0669  gen std 0.632 (real 1.108) 165s
+step   4250  W-dist est 3.7586  gen std 0.620 (real 1.108) 174s
+step   4500  W-dist est 3.8134  gen std 0.601 (real 1.108) 183s
+step   4750  W-dist est 4.5628  gen std 0.635 (real 1.108) 193s
+step   5000  W-dist est 3.7115  gen std 0.640 (real 1.108) 202s
+step   5250  W-dist est 4.0036  gen std 0.702 (real 1.108) 212s
+step   5500  W-dist est 3.8063  gen std 0.700 (real 1.108) 221s
+step   5750  W-dist est 4.5998  gen std 0.832 (real 1.108) 230s
+step   6000  W-dist est 3.9159  gen std 0.718 (real 1.108) 240s
+step   6250  W-dist est 3.7596  gen std 0.689 (real 1.108) 249s
+step   6500  W-dist est 3.6410  gen std 0.710 (real 1.108) 259s
+step   6750  W-dist est 3.6416  gen std 0.789 (real 1.108) 268s
+step   7000  W-dist est 4.4771  gen std 0.745 (real 1.108) 277s
+step   7250  W-dist est 3.4104  gen std 0.780 (real 1.108) 287s
+step   7500  W-dist est 3.3327  gen std 0.942 (real 1.108) 296s
+step   7750  W-dist est 3.7719  gen std 0.876 (real 1.108) 306s
+step   8000  W-dist est 3.5785  gen std 0.971 (real 1.108) 315s
+step   8250  W-dist est 3.5261  gen std 1.189 (real 1.108) 324s
+step   8500  W-dist est 3.3886  gen std 1.039 (real 1.108) 334s
+step   8750  W-dist est 3.1032  gen std 1.111 (real 1.108) 343s
+step   9000  W-dist est 3.2204  gen std 1.037 (real 1.108) 353s
+step   9250  W-dist est 3.4058  gen std 1.085 (real 1.108) 362s
+step   9500  W-dist est 2.7482  gen std 1.103 (real 1.108) 371s
+step   9750  W-dist est 2.7227  gen std 1.103 (real 1.108) 381s
+step  10000  W-dist est 2.8005  gen std 1.115 (real 1.108) 390s
+wrote runs/spy_ctx15_h30/gan/samples.npy (223, 8192, 30)
+wrote runs/spy_ctx15_h30/gan/also_kian_orig_ctx15_h30/samples.npy (241, 8192, 30)
+/storage/ice1/0/0/mincorvaia3/Options-Pricing-Through-Generative-Market-Simulation/bench/backtest.py:111: RuntimeWarning: Mean of empty slice
+  res["iv_Q_over_ctx_vol_by_k"] = np.nanmean(ivq / (sig[:, None] * math.sqrt(252)), 0).tolist()
+[a4_gan] CRPS 0.04325  cov90 0.15  exceed 1%/5% 0.529/0.565  QLIKE 61.623
+    payoff bias t-stats by k: -2.0:+1.1  -1.5:+1.0  -1.0:+0.7  -0.5:+0.1  +0.0:+3.3  +0.5:+2.7  +1.0:+1.9  +1.5:+1.2  +2.0:+1.5
+[a4_gan] Kian eval, 119,355 rows: risk-neutral R^2 0.9875  MAE $3.79   (real-world R^2 0.8441  MAE $11.13)
+saved figs/spy_ctx15_h30/paths_a4_gan.png
+done: gan on spy_ctx15_h30
+# end 2026-12-03T15:16:37-05:00 exit 0 elapsed 438s
