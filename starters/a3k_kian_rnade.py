@@ -127,11 +127,18 @@ def main(argv=None):
         json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=1)
         print(f"wrote {out}/samples.npy {f.shape}")
 
+    if dev == "cuda":
+        torch.cuda.synchronize()
     t0 = time.time()
-    save(args.out, gen(os.path.join(args.data, "eval_ctx.npy")))
+    main = gen(os.path.join(args.data, "eval_ctx.npy"))
+    if dev == "cuda":
+        torch.cuda.synchronize()
+    meta["gen_seconds"] = time.time() - t0  # main test set only, same as the other models
+    save(args.out, main)
+    t0 = time.time()
     for d in args.also_eval:
         save(os.path.join(args.out, "also_" + os.path.basename(os.path.normpath(d))), gen(os.path.join(d, "eval_ctx.npy")))
-    print(f"generated in {time.time() - t0:.0f}s")
+    print(f"generated main set in {meta['gen_seconds']:.2f}s, extra sets in {time.time() - t0:.2f}s")
 
 
 if __name__ == "__main__":
