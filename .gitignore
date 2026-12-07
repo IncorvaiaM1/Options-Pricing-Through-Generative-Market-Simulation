@@ -21,3 +21,12 @@ archive/**/samples.npy
 *.env
 *.key
 keys
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz

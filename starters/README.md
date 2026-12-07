@@ -10,7 +10,6 @@ and the Schrödinger bridge. These are **starting points**: small, readable, def
 python -m bench.trackA export --out bench_data/A            # GARCH-t paths + exact truth for Track A
 python -m bench.surfaces --out bench_data/D2                # synthetic option surfaces + exact truth for Track B
 python -m tests.test_diffusion_sampler                      # sanity check of the DDPM sampler (should print PASS)
-bash scripts/smoke_all.sh                                   # toy-scale run of every starter (plumbing check only)
 ```
 
 `bench_data/A` matches `ardiff/train.py` defaults, so A1/A2 checkpoints line up with it.
@@ -38,12 +37,12 @@ Easiest: `bash scripts/run_model.sh <name> <data_dir>` (see the top-level README
 |---|---|---|---|
 | A0 | `starters/a0_baselines.py` | Black-Scholes-Merton, historical bootstrap, GARCH-t (MLE) as sample generators | CPU, seconds |
 | A3 | `starters/a3_rnade.py` | team RNADE (PyTorch), context-first ordering for conditioning | GPU or CPU |
-| A4 | `starters/a4_gan.py` | conditional WGAN-GP (placeholder for the teammate GAN) | GPU |
+| A4 | `starters/a4_gan.py` | conditional WGAN-GP | GPU |
 | A7 | `starters/a7_path_flow.py` | conditional RealNVP flow over the 20-day path; `--base t` heavy-tailed base | GPU |
-| A1 | `ardiff/` | AR transformer + diffusion head (ours) | `bash scripts/run_thesis_v0.sh`, then `python -m ardiff.export_samples ...` |
-| A2 | `ardiff/` + `scripts/a2_token_sweep.sh` | token AR, sweep of 64 to 4096 bins × quantile/uniform × 3 decode modes | `bash scripts/a2_token_sweep.sh`, later `--score` |
-| A5 | `starters/a5_sde_gan.py` | neural SDE generator (Euler-Maruyama, latent state), GRU critic, WGAN-GP; `--jumps` ablation | `sbatch -J a5 scripts/pace_starter.sbatch starters.a5_sde_gan` |
-| A6 | `starters/a6_pure_diffusion.py` | one DDPM over the whole 20-day future, context-conditioned, no AR | `sbatch -J a6 scripts/pace_starter.sbatch starters.a6_pure_diffusion` |
+| A1 | `ardiff/` | AR transformer + diffusion head (ours) | `bash scripts/run_model.sh ar_diffusion <data>` |
+| A2 | `ardiff/` | token AR (256 quantile bins), same backbone | `bash scripts/run_model.sh ar_token <data>` |
+| A5 | `starters/a5_sde_gan.py` | neural SDE generator (Euler-Maruyama, latent state), GRU critic, WGAN-GP; `--jumps` ablation | `bash scripts/run_model.sh sde_gan <data>` |
+| A6 | `starters/a6_pure_diffusion.py` | one DDPM over the whole 20-day future, context-conditioned, no AR | `bash scripts/run_model.sh pure_diffusion <data>` |
 
 For teammates (MADE/RNADE, GAN): load `bench_data/A/train.npy` ([n, 84] = 64 context + 20 future days), train,
 generate 8192 paths per row of `eval_ctx.npy`, `np.save("runs/<name>/samples.npy", arr)` in raw daily log-return

@@ -3,7 +3,7 @@
 yfinance only serves today's option chains (no history), so this is a snapshot comparison. For many historical dates
 use bench/massive.py, which builds the same kind of folder from Massive flat files; compare handles both.
 
-1) snapshot (needs internet; PACE login node or laptop). Uses a real export for the model settings (L, H, scale):
+1) snapshot (needs internet). Uses a real export for the model settings (L, H, scale):
      python -m bench.market snapshot --export bench_data/real/megacap_tech --out bench_data/market/2026-10-27
    For each ticker: the last L daily log returns (the context), and the option expiry whose number of trading
    days to expiry is closest to H, with OTM puts/calls (bid, ask, mid, volume, open interest), spot and the 13-week

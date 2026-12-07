@@ -29,8 +29,9 @@ python -m ardiff.train --head diffusion --out runs/smoke_diff --n_train 2000 --s
 python -m ardiff.train --head token     --out runs/smoke_tok  --n_train 2000 --steps 300 --d 64 --n_layers 2
 python -m ardiff.evaluate --ckpts runs/smoke_diff/ckpt.pkl runs/smoke_tok/ckpt.pkl --n_paths 256 --n_mc_true 20000
 
-# full first comparison on PACE (3 GPU training jobs + 1 eval job)
-bash scripts/run_thesis_v0.sh
+# full comparison on a GPU, trained, sampled and scored like every other model
+bash scripts/run_model.sh ar_diffusion bench_data/A
+bash scripts/run_model.sh ar_token bench_data/A
 ```
 
 Note: all checkpoints in one `evaluate` call must share the data settings (`ctx_len, horizon, n_train, nu, data_seed`, ...).

@@ -1,6 +1,6 @@
 """Real data (yfinance) for Track A, in the same file format as the synthetic bench_data/A.
 
-Step 1, on a machine with internet (PACE login node, laptop):
+Step 1, on a machine with internet:
     python -m bench.real download --preset megacap_tech --start 2010-01-01 --out bench_data/real_raw/megacap_tech
   writes prices.csv (adjusted close, one column per ticker) and rates.csv (13-week T-bill, ^IRX, annualized).
   Any CSV with a Date column plus one column of prices per ticker works too (--prices_csv), e.g. for offline use.

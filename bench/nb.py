@@ -2,15 +2,13 @@
 leaderboard + comparison figures that refresh as each model finishes.
 
 Everything here calls the same command-line entry points as the shell scripts (scripts/run_model.sh, the Track B
-starters, bench.plots), so a notebook run and a PACE batch run produce identical files:
+starters, bench.plots), so a notebook run and a command-line run produce identical files:
   logs/notebook/<data name>/<model>.log    full stdout/stderr of each run
   runs/, results/, figs/                   exactly as scripts/run_model.sh and scripts/report.sh write them
   archive/<tag>/<data name>/               snapshot of a whole run after start_run(tag) ... report(data); see bench/archive.py
 
-Two modes:
-  local  run_trackA / run_trackB execute inside the notebook's own session (an OnDemand Jupyter on a GPU node).
-  slurm  submit_trackA sends one sbatch job per model (scripts/submit_all.sh); watch() polls squeue and redraws the
-         loss curves of every job from its log file plus the leaderboard, until all jobs finish.
+run_trackA / run_trackB execute inside the notebook's own session (a Jupyter kernel on a GPU machine).
+(submit_trackA / watch are leftovers of a Slurm cluster mode whose batch scripts are not in this repo.)
 """
 import glob
 import io
@@ -502,6 +500,8 @@ def archive(data, tag=None):
 # ------------------------------------------------------------------------------------------------ slurm
 def submit_trackA(models, data="bench_data/A", market=None):
     """One sbatch job per model + a report job (scripts/submit_all.sh). Returns {model: job id}."""
+    if not os.path.exists(os.path.join(ROOT, "scripts", "submit_all.sh")):
+        raise RuntimeError("Slurm mode used the PACE batch scripts, which are not part of the public repo; use MODE = 'local'")
     env = dict(os.environ, MODELS=" ".join(_expand(models)))
     if market:
         env["MARKET"] = market

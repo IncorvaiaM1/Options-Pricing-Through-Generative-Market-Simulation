@@ -1,9 +1,8 @@
-"""A4: conditional GAN over the H-day future (placeholder until the teammate's GAN is plugged in).
+"""A4: conditional GAN over the H-day future.
 
 Generator: MLP(context features, noise) -> H daily returns, output passed through sinh so fat tails are reachable.
 Critic: the same GRU critic as A5 (context-conditioned), WGAN-GP loss. Kept deliberately simple, in the spirit of
 Quant GANs / conditional time-series GANs, so H3 (GANs under-cover the tails) can be tested on the shared harness.
-When the teammate's GAN is ready, have it write samples.npy for bench_data/A/eval_ctx.npy and score it the same way.
 
   python -m starters.a4_gan --data bench_data/A --out runs/a4
 """

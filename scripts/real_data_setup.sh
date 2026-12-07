@@ -1,8 +1,8 @@
 #!/bin/bash
-# Real data setup. Run on a machine WITH internet (PACE login node is fine; compute nodes may not have it).
+# Real data setup. Run on a machine with internet.
 #   bash scripts/real_data_setup.sh megacap_tech          # a preset cluster (see bench/real.py PRESETS)
 #   TICKERS="AAPL" bash scripts/real_data_setup.sh aapl   # a single stock (or any custom list)
-# It prints the exact submit command at the end (copy it; don't type <date> placeholders, bash reads < as a redirect).
+# It prints the next command at the end (copy it; don't type <date> placeholders, bash reads < as a redirect).
 set -e
 cd "$(dirname "$0")/.."
 NAME=$1
@@ -16,4 +16,4 @@ python -m bench.real export --raw bench_data/real_raw/$NAME --out bench_data/rea
 python -m bench.market snapshot --export bench_data/real/$NAME --out bench_data/market/$(date +%F)_$NAME
 SNAP=bench_data/market/$(date +%F)_$NAME
 echo "ready: data bench_data/real/$NAME, market snapshot $SNAP"
-echo "next:  MARKET=$SNAP bash scripts/submit_all.sh bench_data/real/$NAME"
+echo "next:  MARKET=$SNAP bash scripts/run_model.sh <model> bench_data/real/$NAME"

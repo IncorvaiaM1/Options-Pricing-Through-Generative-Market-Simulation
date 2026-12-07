@@ -1,10 +1,10 @@
 #!/bin/bash
-# Round 3, data side: CPU + internet only, so it can run in a second terminal while round3_gpu.sh uses the GPU.
+# SPY data setup (CPU + internet only).
 #   1) SPY real export matched to Kian's notebook: 10 years of SPY, train to 2024-11-25, validate to 2025-11-25,
 #      test the last year, one context every trading day.
-#   2) Massive SPY option prices for those dates -> bench_data/market/massive_spy (round3_gpu.sh waits for it).
-#      Own raw folder: the downloader keeps one file per date, so sharing the megacap folder would skip SPY.
-#   3) Kian's fixed notebook, executed on CPU, if KIAN_DIR points at his folder (copied to PACE).
+#   2) Massive SPY option prices for those dates -> bench_data/market/massive_spy.
+#      Own raw folder: the downloader keeps one file per date, so sharing another folder would skip SPY.
+#   3) Kian's fixed notebook, executed on CPU, if KIAN_DIR points at his folder.
 #
 #   bash scripts/round3_data.sh                                   # 1 + 2
 #   KIAN_DIR=~/scratch/kian_project bash scripts/round3_data.sh   # 1 + 2 + 3

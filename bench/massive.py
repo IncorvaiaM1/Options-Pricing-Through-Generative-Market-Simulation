@@ -10,7 +10,7 @@ bid/ask on Starter, so the market price is the day's last trade (close). bench.m
 volume and a minimum price instead of on the spread, and the spot is backed out of the options by put-call parity
 (the real export uses dividend-adjusted closes, which are off from the traded price by up to about a percent).
 
-Keys: keep them in ~/.massive/keys on PACE (outside the repo, chmod 600), one per line:
+Keys: keep them in ~/.massive/keys (outside the repo, chmod 600), one per line:
         MASSIVE_API_KEY=...
         MASSIVE_S3_ACCESS_KEY=...      (optional, flat files)
         MASSIVE_S3_SECRET_KEY=...
@@ -18,7 +18,7 @@ Keys: keep them in ~/.massive/keys on PACE (outside the repo, chmod 600), one pe
    key is never in the code, the repo, a notebook or your shell history. Set it up once:
         mkdir -p ~/.massive && chmod 700 ~/.massive && nano ~/.massive/keys && chmod 600 ~/.massive/keys
 
-1) download (needs internet: PACE login node or laptop), either way; both write the same files:
+1) download (needs internet), either way; both write the same files:
    a) flat files (fast: one file per date), with the S3 keys from the Massive dashboard (not the API key)
    b) REST, with the plain API key (slower: one request per option contract, cached so reruns resume)
    then
@@ -30,7 +30,7 @@ Keys: keep them in ~/.massive/keys on PACE (outside the repo, chmod 600), one pe
      python -m bench.massive build --export bench_data/real/megacap_tech --raw bench_data/massive_raw \
          --out bench_data/market/massive_megacap_tech
    For each (ticker, date) context: the expiry with the most trading days <= the model horizon, its OTM puts and
-   calls that traded that day, and the parity spot. The folder works as MARKET=... for run_model.sh / submit_all.sh.
+   calls that traded that day, and the parity spot. The folder works as MARKET=... for run_model.sh.
 
 3) MARKET=bench_data/market/massive_megacap_tech bash scripts/run_model.sh <model> bench_data/real/megacap_tech
 """

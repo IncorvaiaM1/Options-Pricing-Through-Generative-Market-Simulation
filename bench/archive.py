@@ -3,11 +3,11 @@
 The live folders (logs/, runs/, results/, figs/) get overwritten by the next run, so a full run is snapshotted here:
 
     python -m bench.archive start   --tag full1 --data bench_data/A [--models "bsm garch ..."]
-    ... run models (scripts/submit_all.sh, scripts/run_model.sh or the notebook; all of them honor RUN_TAG) ...
+    ... run models (scripts/run_model.sh or the notebook; both honor RUN_TAG) ...
     python -m bench.archive collect --tag full1 --data bench_data/A
 
-scripts/submit_all.sh calls `start` for you and the report job calls `collect` (also when the report itself fails),
-so normally you only set RUN_TAG:   RUN_TAG=full1 bash scripts/submit_all.sh bench_data/A
+scripts/report.sh calls `collect` for you when RUN_TAG is set (also when the report itself fails), and the
+scripts/round*_*.sh drivers call `start`.
 
 Only files written AFTER `start` for that data folder are archived, so a model that failed this time cannot sneak in
 with last week's numbers; it shows up as failed or missing instead. The aggregate tables and figures are rebuilt from
@@ -20,7 +20,6 @@ archive/<tag>/
     README.md                     status of every model, leaderboard, every figure inline
     data_config.json
     logs/<model>.log              full stdout/stderr of each model (scripts/run_model.sh writes these)
-    logs/slurm/*.out              raw sbatch logs, report job included
     loss/<model>.json             train/val curves parsed from the log
     runs/<model>/*.json           meta.json (label, params, train/gen seconds), train_log.json
     runs/<model>/samples.npy      only with KEEP_SAMPLES=1 (tens of MB per model)
@@ -88,13 +87,6 @@ def preflight(data):
         if n is not None and n < 200000:
             warn.append(f"n_train = {n}: AR+diffusion only beat the token head at 200k windows (results/v1); "
                         f"export with --n_train 200000 for the main table")
-        h = cfg.get("n_hedge_paths")
-        if h is not None and h < 10000:
-            warn.append(f"n_hedge_paths = {h}: README says use 10000 for final hedging numbers")
-    try:
-        import fatnarwhal_quant  # noqa: F401
-    except Exception:
-        warn.append("fatnarwhal_quant not importable: hedging columns will be empty (pip install -e <fatnarwhal-quant>)")
     return warn, cfg
 
 
